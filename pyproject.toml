@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "membcheck"
+version = "0.3.0"
+description = "Local nonlinear response analysis for reinforced concrete membrane panels"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+membcheck = "membcheck.__main__:main"
+
+[tool.setuptools]
+packages = ["membcheck"]
+
+[tool.setuptools.package-data]
+membcheck = ["*.json", "*.html", "*.css", "*.js"]

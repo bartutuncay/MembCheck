@@ -1,0 +1,121 @@
+* {box-sizing:border-box}
+:root {--ink:#162f39;--teal:#007966;--orange:#c45821;--line:#dbe2e1;--muted:#526970}
+body {margin:0;color:var(--ink);background:#f2f5f4;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header {background:#122d36;color:white}
+.bar,main {width:min(1240px,95%);margin:auto}
+.bar,.head,#legend {display:flex;align-items:center;gap:12px}
+.bar {height:66px;gap:10px}
+.bar strong {font-size:21px;letter-spacing:-.7px;margin-right:10px}
+.bar>span {color:#bbcfce;border-left:1px solid #496169;padding-left:18px}
+#open {margin-left:auto}
+.bar button {background:transparent;border-color:#48626a;color:white}
+.bar button:hover {background:#31505b}
+main {display:grid;grid-template-columns:308px minmax(0,1fr);gap:26px;align-items:start;padding:24px 0}
+aside,article {background:white;border:1px solid var(--line);border-radius:12px;padding:19px 21px;box-shadow:0 2px 4px #183b3205}
+.head {justify-content:space-between}
+h1,h2 {margin:0;letter-spacing:-.03em}
+h1 {font-size:clamp(22px,2.5vw,30px)}
+h2 {font-size:18px}
+.overline {color:var(--teal);text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.25px;overflow-wrap:anywhere}
+.title {margin-bottom:16px}
+button,select,input {color:inherit;background:white;font:inherit;border:1px solid #cad5d6;border-radius:6px;padding:8px 9px;min-width:0}
+select,input {width:100%;display:block;font-size:14px}
+button,summary,select,input[type=range] {cursor:pointer}
+button {font-size:13px;font-weight:600;padding:8px 12px}
+button:hover {background:#edf8f5}
+button:disabled {opacity:.6;cursor:wait}
+#reset,#peak {color:var(--teal);border:none;padding:5px 0}
+input:focus,select:focus,button:focus-visible {outline:2px solid #03947f;outline-offset:1px}
+label,legend {display:block;font-size:12px;color:var(--muted);font-weight:550;margin:13px 0 4px}
+label input,label select {margin-top:5px;font-weight:450;color:var(--ink)}
+.grid {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.pair {grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:0 10px}
+fieldset {border:0;margin:16px 0 0;padding:0;min-width:0}
+legend {padding:0;margin:0}
+fieldset label {margin-top:5px}
+#path>.grid {margin-bottom:14px}
+details {border-top:1px solid var(--line);padding:12px 0}
+summary {font-weight:600}
+summary small {margin-left:5px}
+small,footer,#hint,#status {font-size:12px;color:var(--muted)}
+#run {margin:8px 0 0;display:flex;justify-content:space-between;width:100%;padding:12px 14px;background:var(--teal);border:none;color:white;font-size:15px}
+#run:hover {background:#005c50}
+#status {margin-top:9px}
+#notice {margin:10px 0;padding:12px;background:#fff3da;color:#813b0f;border-radius:6px}
+#metric {width:auto;font-weight:600}
+#legend {font-size:12px;font-weight:650}
+#legend span:before {content:'';display:inline-block;width:18px;vertical-align:middle;margin-right:6px;border-top:3px solid var(--teal)}
+#legend .mcft1987:before {border-color:var(--orange);border-top-style:dashed}
+#plot,#studyPlot {display:block;width:100%;height:clamp(275px,34vh,420px);cursor:crosshair;margin-top:8px;touch-action:pan-y}
+#plot text,#studyPlot text {font:12px system-ui;fill:var(--muted)}
+#cursor,#studyCursor {accent-color:var(--teal);padding:0;margin:3px 0 14px}
+#xlabel {margin:0}
+#summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#summary div {border-top:2px solid currentColor;padding-top:10px}
+.mcft2014 {color:var(--teal)}
+.mcft1987 {color:var(--orange)}
+#summary b {display:block;font-size:22px;font-weight:650;letter-spacing:-.5px}
+article+article {margin-top:16px}
+#chart {margin-top:0}
+table {border-collapse:collapse;width:100%;margin-top:8px}
+th,td {border-bottom:1px solid #e8edec;padding:7px 3px;text-align:right}
+th {font-weight:600}
+td:first-child,th:first-child {text-align:left;color:var(--muted)}
+footer {padding:17px 0}
+[hidden] {display:none!important}
+@media(max-width:850px){
+ main {grid-template-columns:265px minmax(0,1fr);gap:14px}
+ .head {flex-wrap:wrap;gap:6px}
+ aside,article {padding:14px}
+ #summary {grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ main {grid-template-columns:minmax(0,1fr);padding:12px 0}
+ .bar>span {display:none}
+ .bar {gap:5px;height:56px}
+ .bar strong {font-size:17px}
+ .bar button {padding:6px;font-size:12px}
+ #summary b {font-size:17px}
+ table {font-size:12px}
+ #legend {padding-top:6px}
+}
+
+.cmm {color:#6250b2}
+.csfm {color:#0879b4}
+#legend .cmm:before {border-color:currentColor;border-top-style:dotted}
+#legend .csfm:before {border-color:currentColor;border-top-style:dashed}
+#legend,.head {flex-wrap:wrap}
+#legend {gap:10px}
+#assumptions,#fieldInfo {font-size:12px;color:var(--muted)}
+.tableWrap {overflow-x:auto}
+.tableWrap td,.tableWrap th {white-space:nowrap;padding-right:10px}
+#summary:has(div:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){
+  #summary:has(div:nth-child(4)) {font-size:12px}
+  #legend {display:grid;grid-template-columns:1fr 1fr}
+}
+
+#horizontal,#view {width:auto}
+#legend {width:100%;justify-content:flex-start}
+#legend .lab:before {width:7px;height:7px;border:0;border-radius:50%;background:#192f38}
+#diagrams {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+figure {margin:0;text-align:center;font-size:12px;font-weight:600}
+figure svg {display:block;width:100%;max-height:180px;margin:4px auto;fill:var(--ink)}
+figcaption {font-weight:400;color:var(--muted)}
+@media(max-width:500px){#diagrams {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#tabs {display:flex;gap:5px;margin:0 0 14px}
+#tabs button {flex:1;background:transparent;border-color:transparent;color:var(--muted)}
+#tabs button:hover {background:#e1eae8}
+#tabs [aria-pressed=true] {background:#173c47;color:white}
+#tabs [aria-pressed=true]:hover {background:#173c47}
+#study select {width:auto;max-width:100%}
+#studyLegend {display:flex;gap:14px;font-weight:600;font-size:13px;flex-wrap:wrap}
+#studyLegend span:before {content:"";display:inline-block;vertical-align:middle;width:17px;border-top:3px solid;margin-right:5px}
+#studyLegend .cmm:before {border-top-style:dotted}
+#studyLegend .mcft1987:before {border-top-style:dashed}
+#studyReadout {font-weight:600}
+#studyNote,#studyStatus {color:var(--muted);font-size:13px}
+#studyOutput {margin-top:20px}
+#studyPlot {height:clamp(300px,42vh,500px)}
+@media(max-width:480px){#tabs button {padding:8px 3px;font-size:12px}}

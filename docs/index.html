@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MembCheck · Membrane analysis</title>
+<link rel="icon" href="data:,">
+<style>
+* {box-sizing:border-box}
+:root {--ink:#162f39;--teal:#007966;--orange:#c45821;--line:#dbe2e1;--muted:#526970}
+body {margin:0;color:var(--ink);background:#f2f5f4;font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header {background:#122d36;color:white}
+.bar,main {width:min(1240px,95%);margin:auto}
+.bar,.head,#legend {display:flex;align-items:center;gap:12px}
+.bar {height:66px;gap:10px}
+.bar strong {font-size:21px;letter-spacing:-.7px;margin-right:10px}
+.bar>span {color:#bbcfce;border-left:1px solid #496169;padding-left:18px}
+#open {margin-left:auto}
+.bar button {background:transparent;border-color:#48626a;color:white}
+.bar button:hover {background:#31505b}
+main {display:grid;grid-template-columns:308px minmax(0,1fr);gap:26px;align-items:start;padding:24px 0}
+aside,article {background:white;border:1px solid var(--line);border-radius:12px;padding:19px 21px;box-shadow:0 2px 4px #183b3205}
+.head {justify-content:space-between}
+h1,h2 {margin:0;letter-spacing:-.03em}
+h1 {font-size:clamp(22px,2.5vw,30px)}
+h2 {font-size:18px}
+.overline {color:var(--teal);text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:1.25px;overflow-wrap:anywhere}
+.title {margin-bottom:16px}
+button,select,input {color:inherit;background:white;font:inherit;border:1px solid #cad5d6;border-radius:6px;padding:8px 9px;min-width:0}
+select,input {width:100%;display:block;font-size:14px}
+button,summary,select,input[type=range] {cursor:pointer}
+button {font-size:13px;font-weight:600;padding:8px 12px}
+button:hover {background:#edf8f5}
+button:disabled {opacity:.6;cursor:wait}
+#reset,#peak {color:var(--teal);border:none;padding:5px 0}
+input:focus,select:focus,button:focus-visible {outline:2px solid #03947f;outline-offset:1px}
+label,legend {display:block;font-size:12px;color:var(--muted);font-weight:550;margin:13px 0 4px}
+label input,label select {margin-top:5px;font-weight:450;color:var(--ink)}
+.grid {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.pair {grid-auto-flow:row;grid-template-columns:1fr 1fr;gap:0 10px}
+fieldset {border:0;margin:16px 0 0;padding:0;min-width:0}
+legend {padding:0;margin:0}
+fieldset label {margin-top:5px}
+#path>.grid {margin-bottom:14px}
+details {border-top:1px solid var(--line);padding:12px 0}
+summary {font-weight:600}
+summary small {margin-left:5px}
+small,footer,#hint,#status {font-size:12px;color:var(--muted)}
+#run {margin:8px 0 0;display:flex;justify-content:space-between;width:100%;padding:12px 14px;background:var(--teal);border:none;color:white;font-size:15px}
+#run:hover {background:#005c50}
+#status {margin-top:9px}
+#notice {margin:10px 0;padding:12px;background:#fff3da;color:#813b0f;border-radius:6px}
+#metric {width:auto;font-weight:600}
+#legend {font-size:12px;font-weight:650}
+#legend span:before {content:'';display:inline-block;width:18px;vertical-align:middle;margin-right:6px;border-top:3px solid var(--teal)}
+#legend .mcft1987:before {border-color:var(--orange);border-top-style:dashed}
+#plot,#studyPlot {display:block;width:100%;height:clamp(275px,34vh,420px);cursor:crosshair;margin-top:8px;touch-action:pan-y}
+#plot text,#studyPlot text {font:12px system-ui;fill:var(--muted)}
+#cursor,#studyCursor {accent-color:var(--teal);padding:0;margin:3px 0 14px}
+#xlabel {margin:0}
+#summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+#summary div {border-top:2px solid currentColor;padding-top:10px}
+.mcft2014 {color:var(--teal)}
+.mcft1987 {color:var(--orange)}
+#summary b {display:block;font-size:22px;font-weight:650;letter-spacing:-.5px}
+article+article {margin-top:16px}
+#chart {margin-top:0}
+table {border-collapse:collapse;width:100%;margin-top:8px}
+th,td {border-bottom:1px solid #e8edec;padding:7px 3px;text-align:right}
+th {font-weight:600}
+td:first-child,th:first-child {text-align:left;color:var(--muted)}
+footer {padding:17px 0}
+[hidden] {display:none!important}
+@media(max-width:850px){
+ main {grid-template-columns:265px minmax(0,1fr);gap:14px}
+ .head {flex-wrap:wrap;gap:6px}
+ aside,article {padding:14px}
+ #summary {grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ main {grid-template-columns:minmax(0,1fr);padding:12px 0}
+ .bar>span {display:none}
+ .bar {gap:5px;height:56px}
+ .bar strong {font-size:17px}
+ .bar button {padding:6px;font-size:12px}
+ #summary b {font-size:17px}
+ table {font-size:12px}
+ #legend {padding-top:6px}
+}
+
+.cmm {color:#6250b2}
+.csfm {color:#0879b4}
+#legend .cmm:before {border-color:currentColor;border-top-style:dotted}
+#legend .csfm:before {border-color:currentColor;border-top-style:dashed}
+#legend,.head {flex-wrap:wrap}
+#legend {gap:10px}
+#assumptions,#fieldInfo {font-size:12px;color:var(--muted)}
+.tableWrap {overflow-x:auto}
+.tableWrap td,.tableWrap th {white-space:nowrap;padding-right:10px}
+#summary:has(div:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){
+  #summary:has(div:nth-child(4)) {font-size:12px}
+  #legend {display:grid;grid-template-columns:1fr 1fr}
+}
+
+#horizontal,#view {width:auto}
+#legend {width:100%;justify-content:flex-start}
+#legend .lab:before {width:7px;height:7px;border:0;border-radius:50%;background:#192f38}
+#diagrams {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+figure {margin:0;text-align:center;font-size:12px;font-weight:600}
+figure svg {display:block;width:100%;max-height:180px;margin:4px auto;fill:var(--ink)}
+figcaption {font-weight:400;color:var(--muted)}
+@media(max-width:500px){#diagrams {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#tabs {display:flex;gap:5px;margin:0 0 14px}
+#tabs button {flex:1;background:transparent;border-color:transparent;color:var(--muted)}
+#tabs button:hover {background:#e1eae8}
+#tabs [aria-pressed=true] {background:#173c47;color:white}
+#tabs [aria-pressed=true]:hover {background:#173c47}
+#study select {width:auto;max-width:100%}
+#studyLegend {display:flex;gap:14px;font-weight:600;font-size:13px;flex-wrap:wrap}
+#studyLegend span:before {content:"";display:inline-block;vertical-align:middle;width:17px;border-top:3px solid;margin-right:5px}
+#studyLegend .cmm:before {border-top-style:dotted}
+#studyLegend .mcft1987:before {border-top-style:dashed}
+#studyReadout {font-weight:600}
+#studyNote,#studyStatus {color:var(--muted);font-size:13px}
+#studyOutput {margin-top:20px}
+#studyPlot {height:clamp(300px,42vh,500px)}
+@media(max-width:480px){#tabs button {padding:8px 3px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+    <path d="M3 30 14 6h23L26 30Z" stroke="#83eed0" stroke-width="2" fill="none"/>
+    <path d="M4 30 15 19l7 3L36 6M8 35h21L39 13" stroke="#83eed0" fill="none" stroke-width="2"/>
+  </svg>
+  <strong>MembCheck</strong><span>Membrane analysis</span>
+  <button id="open">Open panel</button><input id="file" hidden type="file" accept=".json">
+  <button id="save">Save panel</button>
+</div></header>
+<main>
+<aside>
+  <div class="head"><h2>Panel inputs</h2><button id="reset">Reset PV20</button></div>
+  <form id="form">
+    <label>Analysis<select id="mode">
+      <option value="response">Full response</option><option value="stress">Prescribed stress</option>
+      <option value="strain">Prescribed strain</option></select></label>
+    <label>Panel model<select id="model">
+      <option value="all">Compare all four models</option>
+      <option value="both">Compare MCFT presets</option>
+      <option value="fields">Compare CMM and CSFM</option>
+      <option value="mcft2014">MCFT 2014</option><option value="mcft1987">MCFT 1987</option>
+      <option value="cmm">CMM panel</option><option value="csfm">CSFM panel</option>
+    </select></label>
+    <small id="fieldInfo">CMM and CSFM use simplified, monotonic cracked panels. Tension softening options apply to MCFT only.</small>
+    <label id="solver">Equilibrium solver<select id="method">
+      <option value="newton">Newton · backtracking</option>
+      <option value="anderson">Anderson · accelerated secant</option>
+      <option value="secant">Damped secant</option>
+    </select></label>
+    <fieldset><legend id="vectorLabel">Load direction · MPa</legend><div class="grid" id="vector"></div></fieldset>
+    <div id="path">
+      <div class="grid">
+        <label>Control<select id="control"><option value="">Automatic</option>
+          <option value="gxy">γxy</option><option value="ex">εx</option><option value="ey">εy</option>
+        </select></label>
+        <label>Limit · mm/m<input id="limit" value="18" type="number" step="any" min="0.000001" max="50" required></label>
+      </div>
+      <details><summary>Initial stress <small>MPa</small></summary><div class="grid" id="initial"></div></details>
+    </div>
+    <details><summary>Concrete &amp; cracking</summary>
+      <label>Tension after cracking<select id="law"><option value="preset">Preset stiffening</option>
+      <option value="energy">Exponential softening</option></select></label>
+      <div class="grid pair" id="concrete"></div>
+    </details>
+    <details><summary>Reinforcement</summary><div class="grid pair" id="steel"></div></details>
+    <button id="run">Run analysis <span>→</span></button>
+    <div id="status" role="status"></div>
+  </form>
+</aside>
+<section>
+  <div class="head title"><div><div class="overline" id="context">PV20</div><h1 id="title">Response curves</h1></div>
+    <div><button id="json">Run JSON</button> <button id="csv">Export CSV ↓</button></div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <nav id="tabs" aria-label="Response plots" hidden>
+    <button id="responseTab">Response</button>
+    <button id="sensitivityTab">Sensitivity</button>
+    <button id="interactionTab">Interaction</button>
+  </nav>
+  <article id="study" hidden>
+    <div class="head">
+      <select id="studyModel" aria-label="Study model"></select>
+      <select id="parameter" aria-label="Sensitivity parameter"></select>
+      <select id="studyAxis" aria-label="Interaction axis">
+        <option value="x">X stress and shear</option>
+        <option value="y">Y stress and shear</option>
+      </select>
+    </div>
+    <p id="studyStatus" role="status"></p>
+    <div id="studyOutput" hidden>
+      <div class="head"><small id="studyY"></small><div id="studyLegend"></div></div>
+      <svg id="studyPlot" role="img" aria-label="Parametric response"></svg>
+      <label for="studyCursor" id="studyX"></label>
+      <input id="studyCursor" type="range" min="0" step="1" value="0">
+      <div class="head"><output id="studyReadout"></output><button id="studyCsv">Plot CSV ↓</button></div>
+      <p id="studyNote"></p>
+    </div>
+  </article>
+  <article id="chart">
+    <div class="head">
+      <select id="metric" aria-label="Chart quantity">
+        <option value="vxy_mpa">Shear stress · MPa</option>
+        <option value="fx_mpa">X stress · MPa</option><option value="fy_mpa">Y stress · MPa</option>
+        <option value="steel_x_mpa">X steel · MPa</option><option value="steel_y_mpa">Y steel · MPa</option>
+        <option value="f1_mpa">Principal tension · MPa</option>
+        <option value="f2_mpa">Principal compression · MPa</option>
+        <option value="angle_deg">Principal angle · °</option>
+        <option value="shear_limit_mpa">Crack shear limit · MPa</option>
+        <option value="crack_mm">Crack width · mm</option><option value="load_factor">Load factor</option>
+      </select>
+      <select id="horizontal" aria-label="Horizontal axis">
+        <option value="">Control strain</option>
+        <option value="ex_mm_m">εx · mm/m</option>
+        <option value="ey_mm_m">εy · mm/m</option>
+        <option value="gxy_mm_m">γxy · mm/m</option>
+        <option value="e1_mm_m">Principal ε₁ · mm/m</option>
+        <option value="e2_mm_m">Principal ε₂ · mm/m</option>
+      </select>
+      <div id="legend"></div>
+    </div>
+    <svg id="plot" role="img" aria-label="Calculated response curves"></svg>
+    <div class="head"><label for="cursor" id="xlabel"></label><button id="peak">Go to peak</button></div>
+    <input id="cursor" type="range" aria-label="Inspect point" min="0" value="0" step="1">
+    <div id="summary"></div>
+  </article>
+  <article id="states">
+    <div class="head"><h2>Panel state</h2>
+      <select id="view" aria-label="State diagram">
+        <option value="panel">Crack direction</option>
+        <option value="shape">Deformed panel</option>
+        <option value="stress">Mohr circle · panel stress</option>
+        <option value="crack">Mohr circle · concrete at crack</option>
+        <option value="strain">Mohr circle · total strain</option>
+      </select>
+    </div>
+    <div id="diagrams"></div>
+    <small id="viewNote"></small>
+  </article>
+  <article id="inspector">
+    <div class="head"><h2>Point details</h2><small id="hint"></small></div>
+    <p id="assumptions" hidden>Steel values are local crack stresses for CMM and CSFM and average stresses for MCFT. The two simplified models assume stabilized cracking, estimate crack width from spacing, and omit aggregate interlock, anchorage and cyclic unloading.</p>
+    <div class="tableWrap"><table id="data"></table></div>
+  </article>
+  <footer>Research use · One panel under in-plane loading · Tension positive<br>Inspired by Membrane-2000</footer>
+</section>
+</main>
+<script id="engine">
+"use strict";
+
+// Concrete and orthogonal steel. Internal units are MPa, mm and unit strain.
+const Materials = (() => {
+  const { abs, min, max, sqrt } = Math;
+  const models = ["mcft2014", "mcft1987", "cmm", "csfm"];
+  const clamp = (x, lo, hi) => max(lo, min(hi, x));
+
+  function settings(input, defaults, name) {
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      throw Error("Expected an object for " + name + ".");
+    }
+    for (const key of Object.keys(input)) {
+      if (!Object.hasOwn(defaults, key)) throw Error("Unknown " + name + " setting " + key);
+    }
+    return { ...defaults, ...input };
+  }
+
+  function check(value, name, valid = true) {
+    if (!Number.isFinite(value) || !valid) throw Error("Invalid value for " + name + ".");
+  }
+
+  function steel(input, name) {
+    const bar = settings(input, {
+      ratio: null, yield_mpa: 450, modulus_mpa: 200000, initial_strain: 0
+    }, name);
+    check(bar.ratio, name + " ratio", bar.ratio >= 0 && bar.ratio < 1);
+    check(bar.yield_mpa, name + " yield", bar.yield_mpa > 0);
+    check(bar.modulus_mpa, name + " modulus", bar.modulus_mpa > 0);
+    check(bar.initial_strain, name + " initial strain");
+    return bar;
+  }
+
+  function normalize(input) {
+    const p = settings(input, {
+      concrete: {}, steel_x: null, steel_y: null, crack_spacing_x_mm: 150, crack_spacing_y_mm: 150
+    }, "panel");
+    const c = settings(p.concrete, {
+      model: "mcft1987", strength_mpa: 30, peak_strain: 0.002, aggregate_mm: 19,
+      bond_parameter_mm: 100, free_strain: 0, tensile_strength_mpa: null, fracture_energy_n_mm: null
+    }, "concrete");
+    if (!models.includes(c.model)) throw Error("Unknown concrete model.");
+    for (const key of ["strength_mpa", "peak_strain", "bond_parameter_mm"]) {
+      check(c[key], key, c[key] > 0);
+    }
+    for (const key of ["tensile_strength_mpa", "fracture_energy_n_mm"]) {
+      if (c[key] !== null) check(c[key], key, c[key] > 0);
+    }
+    check(c.aggregate_mm, "aggregate size", c.aggregate_mm >= 0);
+    check(c.free_strain, "free strain");
+    check(p.crack_spacing_x_mm, "X spacing", p.crack_spacing_x_mm > 0);
+    check(p.crack_spacing_y_mm, "Y spacing", p.crack_spacing_y_mm > 0);
+    return { ...p, concrete: c, steel_x: steel(p.steel_x, "Steel X"), steel_y: steel(p.steel_y, "Steel Y") };
+  }
+
+  function steelStress(bar, strain, history) {
+    const e = strain + bar.initial_strain;
+    const fy = bar.yield_mpa;
+    const backbone = clamp(bar.modulus_mpa * e, -fy, fy);
+    const unloading = bar.modulus_mpa * (e - history);
+    return clamp(backbone > 0 ? min(backbone, unloading) : max(backbone, unloading), -fy, fy);
+  }
+
+  // Invert the stabilized elastic tension chord, bounded by the composite stiffness.
+  function chordStress(bar, strain, ratio, ft, modulus) {
+    const e = strain + bar.initial_strain;
+    if (e <= 0 || bar.ratio === 0) return steelStress(bar, strain, 0);
+    const area = (1 - bar.ratio) / bar.ratio;
+    const transfer = 0.5 * ratio * ft * area;
+    return min(bar.yield_mpa, bar.modulus_mpa * e + min(transfer, modulus * area * e));
+  }
+
+  function crackLimit(c, s, x, y, shear) {
+    if (s <= 1e-12) return x;
+    if (c <= 1e-12) return y;
+    const usable = min(shear, abs(x - y) * c * s);
+    return min(x * c * c + y * s * s, x + usable * s / c, y + usable * c / s);
+  }
+
+  function panel(input, model) {
+    const p = normalize(input);
+    const { concrete, steel_x: x, steel_y: y } = p;
+    const fc = concrete.strength_mpa;
+    const peak = concrete.peak_strain;
+    const field = model === "cmm" || model === "csfm";
+    const modern = model === "mcft2014";
+    const shape = max(1.1, 0.8 + fc / 17);
+    const modulus = modern ? fc * shape / ((shape - 1) * peak) : 2 * fc / peak;
+    function tensileStrength() {
+      if (concrete.tensile_strength_mpa !== null) return concrete.tensile_strength_mpa;
+      if (field) return 0.3 * fc ** (2 / 3);
+      if (modern) return min(0.15 * fc, 1.4 * (1 + 0.01 * fc));
+      return 0.3321819 * sqrt(fc);
+    }
+
+    function strength(e) {
+      if (model === "cmm") return min(fc, fc ** (2 / 3) / (0.4 + 30 * max(0, e)));
+      if (model === "csfm") {
+        const eta = min(1, (30 / fc) ** (1 / 3));
+        return fc * eta * (e > 0 ? 1 / (1.2 + 55 * e) : 1);
+      }
+      const softening = modern ? max(170, 3 * fc) : 170;
+      return fc / max(1, 0.8 + softening * e);
+    }
+
+    const ft = tensileStrength();
+    const cracking = ft / modulus;
+    const spacing = (c, s) => 1 / (abs(c) / p.crack_spacing_x_mm + abs(s) / p.crack_spacing_y_mm);
+
+    function principal(e, transverse, length) {
+      if (e >= 0) {
+        if (field) return 0;
+        if (e <= cracking) return modulus * e;
+        if (concrete.fracture_energy_n_mm !== null) {
+          const opening = length * (e - cracking);
+          return ft * Math.exp(-ft * opening / concrete.fracture_energy_n_mm);
+        }
+        const k = modern ? 3.6 * concrete.bond_parameter_mm : 500;
+        return ft / (1 + sqrt(k * e));
+      }
+      const softened = strength(transverse);
+      const ratio = model === "csfm" ? min(1, -e / peak) : -e / peak;
+      if (!modern) return -softened * max(0, ratio * (2 - ratio));
+      const n = max(1.1, 0.8 + softened / 17);
+      const k = ratio > 1 ? max(1, 0.67 + softened / 62) : 1;
+      return -softened * n * ratio / (n - 1 + ratio ** (n * k));
+    }
+
+    function evaluate(strain, history = [0, 0]) {
+      const [ex, ey, gamma] = strain;
+      const mean = (ex + ey) / 2 - concrete.free_strain;
+      const radius = Math.hypot(ex - ey, gamma) / 2;
+      const e1 = mean + radius, e2 = mean - radius;
+      const angle = 0.5 * Math.atan2(gamma, ex - ey);
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const length = spacing(c, s);
+      let sx, sy;
+      if (field) {
+        // Only CMM projects a shared diagonal spacing onto each bar direction.
+        const chordRatio = (cosine, maximum) => model === "csfm" ? 0.67 :
+          0.67 * (length / (max(abs(cosine), 1e-12) * maximum));
+        sx = chordStress(x, ex, chordRatio(c, p.crack_spacing_x_mm), ft, modulus);
+        sy = chordStress(y, ey, chordRatio(s, p.crack_spacing_y_mm), ft, modulus);
+      } else {
+        sx = steelStress(x, ex, history[0]);
+        sy = steelStress(y, ey, history[1]);
+      }
+      let f1 = principal(e1, e2, length);
+      const f2 = principal(e2, e1, spacing(s, c));
+      if (modern && e2 < 0) {
+        const factor = -e2 > peak ? 0.05 : clamp(1.05 + f2 / (strength(e1) + 1e-6), 0.05, 1);
+        f1 = min(f1, factor * ft);
+      }
+      let width = 0, shear = 0;
+      if (field) {
+        width = 0.67 * length * max(0, e1);
+      } else if (e1 > cracking) {
+        width = length * (e1 - cracking);
+        shear = 0.18 * sqrt(fc) / (0.31 + 24 * width / (concrete.aggregate_mm + 16));
+        f1 = min(f1, crackLimit(abs(c), abs(s),
+          x.ratio * (x.yield_mpa - sx), y.ratio * (y.yield_mpa - sy), shear));
+      }
+      const stress = [
+        f1 * c * c + f2 * s * s + x.ratio * sx,
+        f1 * s * s + f2 * c * c + y.ratio * sy,
+        (f1 - f2) * c * s
+      ];
+      const plastic = field ? [0, 0] : [
+        ex + x.initial_strain - sx / x.modulus_mpa,
+        ey + y.initial_strain - sy / y.modulus_mpa
+      ];
+      return { strain, stress, e1, e2, f1, f2, angle, sx, sy, width, shear, plastic };
+    }
+
+    function secant(state) {
+      const ratio = (f, e, initial) => abs(e) <= 1e-10 ? initial : f / e;
+      const a = ratio(state.f1, state.e1, modulus);
+      const b = ratio(state.f2, state.e2, modulus);
+      const diagonal = [a, b, a * b / (a + b + 1e-6) + 1e-6];
+      const bars = [
+        x.ratio * ratio(state.sx, state.strain[0] + x.initial_strain, x.modulus_mpa),
+        y.ratio * ratio(state.sy, state.strain[1] + y.initial_strain, y.modulus_mpa), 0
+      ];
+      const c = Math.cos(state.angle), s = Math.sin(state.angle);
+      const T = [[c*c, s*s, c*s], [s*s, c*c, -c*s], [-2*c*s, 2*c*s, c*c-s*s]];
+      return T.map((_, i) => T.map((_, j) =>
+        diagonal.reduce((sum, d, k) => sum + d * T[k][i] * T[k][j], 0) + (i === j ? bars[i] : 0)
+      ));
+    }
+    return { evaluate, secant, modulus, peak };
+  }
+  return { normalize, panel, models };
+})();
+"use strict";
+
+// Strains inside this module are dimensionless. User-facing rows use mm/m.
+const MembCheck = (() => {
+  const { abs, max, min, hypot } = Math;
+  const controls = ["ex", "ey", "gxy"];
+  const zero = [0, 0, 0];
+  const norm = v => max(...v.map(abs));
+  const add = (x, y, scale = 1) => x.map((value, i) => value + scale * y[i]);
+  class ConvergenceError extends Error {}
+
+  function vector(v) {
+    if (!Array.isArray(v) || v.length !== 3 || !v.every(Number.isFinite)) {
+      throw Error("Expected three finite components in x, y, xy order.");
+    }
+    return v;
+  }
+
+  function solve(matrix, rhs) {
+    const rows = matrix.map((row, i) => [...row, rhs[i]]);
+    const scale = norm(matrix.flat());
+    for (let j = 0; j < 3; j++) {
+      let pivot = j;
+      for (let i = j + 1; i < 3; i++) {
+        if (abs(rows[i][j]) > abs(rows[pivot][j])) pivot = i;
+      }
+      [rows[pivot], rows[j]] = [rows[j], rows[pivot]];
+      if (abs(rows[j][j]) <= 1e-12 * scale) throw new ConvergenceError("Singular stiffness matrix.");
+      for (let i = j + 1; i < 3; i++) {
+        const factor = rows[i][j] / rows[j][j];
+        for (let k = j + 1; k < 4; k++) rows[i][k] -= factor * rows[j][k];
+      }
+    }
+    const result = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+      let sum = 0;
+      for (let j = i + 1; j < 3; j++) sum += rows[i][j] * result[j];
+      result[i] = (rows[i][3] - sum) / rows[i][i];
+    }
+    return vector(result);
+  }
+
+  function tangent(evaluate, x, control, direction) {
+    const columns = x.map((value, i) => {
+      if (i === control) return direction.map(v => -v);
+      const h = max(1e-9, abs(value) * 1e-6);
+      const step = [0, 0, 0];
+      step[i] = h;
+      const plus = evaluate(add(x, step)).state.stress;
+      const minus = evaluate(add(x, step, -1)).state.stress;
+      return plus.map((v, k) => (v - minus[k]) / (2 * h));
+    });
+    return x.map((_, i) => columns.map(column => column[i]));
+  }
+
+  function newton(evaluate, current, control, direction) {
+    let step;
+    try {
+      step = solve(tangent(evaluate, current.x, control, direction), current.residual);
+    } catch (error) {
+      if (error instanceof ConvergenceError) return null;
+      throw error;
+    }
+    for (let weight = 1; weight >= 1 / 256; weight /= 2) {
+      const trial = evaluate(add(current.x, step, weight));
+      if (trial.error < (1 - 1e-4 * weight) * current.error) return trial;
+    }
+    return null;
+  }
+
+  function mix(proposal, delta, previous, modulus, control) {
+    let dot = 0, square = 0;
+    for (let i = 0; i < 3; i++) {
+      const scale = i === control ? 1 / modulus : 1;
+      const change = delta[i] - previous.delta[i];
+      square += (change * scale) ** 2;
+      dot += change * delta[i] * scale * scale;
+    }
+    if (square <= 1e-30) return proposal;
+    const alpha = max(-5, min(5, dot / square));
+    return add(proposal, add(previous.proposal, proposal, -1), alpha);
+  }
+
+  function equilibrate(panel, base, options, prescribed = zero, history = [0, 0],
+                       direction = zero, control = null, load = 0) {
+    // Replace the prescribed strain coordinate by the unknown load factor.
+    function evaluate(x) {
+      const strain = vector(x).slice();
+      if (control !== null) strain[control] = prescribed[control];
+      const state = panel.evaluate(strain, history);
+      const target = add(base, direction, control === null ? 0 : x[control]);
+      const residual = vector(add(target, state.stress, -1));
+      return { x, state, target, residual, error: hypot(...residual) };
+    }
+
+    let current = evaluate(prescribed.map((e, i) => i === control ? load : e));
+    let active = options.method === "newton", best = Infinity, lastGain = 0, previous;
+    for (let i = 0; i <= options.iterations; i++) {
+      if (norm(current.residual) <= 1e-6 + 1e-6 * norm(current.target)) {
+        return { ...current, iterations: i, load: control === null ? 0 : current.x[control] };
+      }
+      if (i === options.iterations) break;
+      if (active) {
+        if (current.error < best * 0.99) {
+          best = current.error;
+          lastGain = i;
+        } else if (i - lastGain >= 10) {
+          if (control !== null) throw new ConvergenceError("Newton stagnated.");
+          active = false;
+        }
+      }
+      const trial = active && newton(evaluate, current, control, direction);
+      if (trial) {
+        current = trial;
+        continue;
+      }
+
+      const matrix = panel.secant(current.state);
+      if (control !== null) matrix.forEach((row, j) => { row[control] = -direction[j]; });
+      const delta = solve(matrix, current.residual).map(v => v * (i < 100 ? 0.5 : 0.25));
+      const proposal = add(current.x, delta);
+      let next = evaluate(proposal);
+      if (options.method === "anderson" && previous) {
+        const candidate = evaluate(mix(proposal, delta, previous, panel.modulus, control));
+        if (candidate.error < min(current.error, next.error)) next = candidate;
+      }
+      previous = { proposal, delta };
+      current = next;
+    }
+    throw new ConvergenceError("Iteration limit reached. Residual " + norm(current.residual).toPrecision(5) + " MPa.");
+  }
+
+  function sample(state, eq = null, factor = null, restart = false) {
+    const row = {
+      ex_mm_m: state.strain[0] * 1000, ey_mm_m: state.strain[1] * 1000,
+      gxy_mm_m: state.strain[2] * 1000, fx_mpa: state.stress[0], fy_mpa: state.stress[1],
+      vxy_mpa: state.stress[2], steel_x_mpa: state.sx, steel_y_mpa: state.sy,
+      f1_mpa: state.f1, f2_mpa: state.f2, e1_mm_m: state.e1 * 1000, e2_mm_m: state.e2 * 1000,
+      angle_deg: state.angle * (180 / Math.PI), crack_mm: state.width, shear_limit_mpa: state.shear,
+      load_factor: factor, residual_mpa: eq ? norm(eq.residual) : null,
+      iterations: eq ? eq.iterations : null, restart
+    };
+    if (Object.values(row).some(v => typeof v === "number" && !Number.isFinite(v))) {
+      throw Error("The input produced a non-finite result.");
+    }
+    return row;
+  }
+
+  function response(panel, input, options) {
+    const base = vector(input.initial);
+    const scale = norm(input.vector);
+    if (!scale) throw Error("The load direction must have a nonzero component.");
+    const direction = input.vector.map(v => v / scale);
+    const limit = input.limit / 1000;
+    if (!Number.isFinite(input.limit) || limit <= 0 || limit > 0.05) {
+      throw Error("Use a strain limit above 0 and at most 50 mm/m.");
+    }
+    const initial = equilibrate(panel, base, options);
+    const slope = solve(panel.secant(initial.state), direction);
+    const automatic = [2, 0, 1].reduce((i, j) => abs(slope[j]) > abs(slope[i]) ? j : i);
+    const index = input.control == null ? automatic : controls.indexOf(input.control);
+    if (index < 0 || slope[index] === 0) throw Error("Choose a control strain with nonzero initial response.");
+    const sign = Math.sign(slope[index]);
+    const start = initial.state.strain[index];
+    const rows = [sample(initial.state, initial, 0)];
+    const finish = (stop, error = null) => ({ rows, stop, error, control: controls[index] });
+    const checkpoints = [...new Set(options.checkpoints)].filter(v => v > 0).sort((a,b) => a-b);
+    if (checkpoints.some(v => !Number.isFinite(v) || v > limit)) throw Error("Invalid checkpoints.");
+
+    let progress = 0, load = 0, peak = 0, step = min(0.00005, limit);
+    let previous = initial.state, checkpoint = 0;
+    while (progress < limit && rows.length < options.points) {
+      const next = min(progress + step, checkpoints[checkpoint] ?? limit);
+      const strain = previous.strain.slice();
+      strain[index] = start + sign * next;
+      let eq, restarted = false;
+      try {
+        eq = equilibrate(panel, base, options, strain, previous.plastic, direction, index, load);
+        if (load < peak) {
+          const jump = norm(add(eq.state.strain, strain, -1));
+          if (jump > max(4 * (next - progress), panel.peak / 4)) {
+            throw new ConvergenceError("Distant equilibrium on descending path.");
+          }
+        }
+      } catch (error) {
+        if (!(error instanceof ConvergenceError)) throw error;
+        step *= 0.5;
+        if (step >= 1e-8 && progress + step > progress) continue;
+        if (load >= peak) return finish("convergence", error.message);
+        const seed = initial.state.strain.slice();
+        seed[index] = strain[index];
+        try {
+          eq = equilibrate(panel, base, options, seed, previous.plastic, direction, index);
+        } catch (retry) {
+          if (!(retry instanceof ConvergenceError)) throw retry;
+          return finish("convergence", error.message + " Restart failed. " + retry.message);
+        }
+        restarted = true;
+        step = 0.00005;
+      }
+      // Only accepted states change the steel history.
+      previous = eq.state;
+      progress = next;
+      load = eq.load;
+      peak = max(peak, load);
+      rows.push(sample(previous, eq, load / scale, restarted));
+      if (progress === checkpoints[checkpoint]) checkpoint++;
+      if (eq.iterations < 35) step = min(step * 1.25, options.maximumStep);
+    }
+    return finish(progress >= limit ? "strain_limit" : "point_limit");
+  }
+
+  function analyze(input, overrides = {}) {
+    const options = { method: input.method, iterations: 200, points: 1000,
+                      maximumStep: 0.0001, checkpoints: [], ...overrides };
+    if (!["secant", "newton", "anderson"].includes(input.method)) throw Error("Unknown equilibrium solver.");
+    const values = vector(input.vector);
+    const groups = {
+      both: ["mcft2014", "mcft1987"], fields: ["cmm", "csfm"], all: Materials.models
+    };
+    const models = Object.hasOwn(groups, input.model) ? groups[input.model] : [input.model];
+    const results = models.map(model => {
+      if (!Materials.models.includes(model)) throw Error("Unknown model.");
+      const panel = Materials.panel(input.panel, model);
+      if (input.mode === "response") return { model, ...response(panel, input, options) };
+      let row;
+      if (input.mode === "stress") {
+        const eq = equilibrate(panel, values, options);
+        row = sample(eq.state, eq);
+      } else if (input.mode === "strain") {
+        row = sample(panel.evaluate(values.map(v => v / 1000)));
+      } else throw Error("Unknown analysis mode.");
+      return { model, rows: [row], stop: "complete", error: null, control: null };
+    });
+    if (results.some(r => r.control !== results[0].control)) {
+      throw Error("Presets selected different control strains. Choose one explicitly.");
+    }
+    return { results };
+  }
+  return { analyze, normalize: Materials.normalize };
+})();
+</script>
+<script>const pv20 = {"concrete": {"model": "mcft1987", "strength_mpa": 19.6, "peak_strain": 0.0018, "aggregate_mm": 6, "bond_parameter_mm": 62}, "steel_x": {"ratio": 0.01781, "yield_mpa": 460}, "steel_y": {"ratio": 0.00882, "yield_mpa": 297}, "crack_spacing_x_mm": 96, "crack_spacing_y_mm": 103}; const measurements = [[0.077, 0.977], [0.124, 1.729], [0.526, 2.337], [1.083, 2.779], [1.752, 3.137], [2.381, 3.519], [3.144, 3.843], [4.81, 4.017], [7.145, 4.261], [11.507, 4.187]];</script>
+<script>
+"use strict";
+
+// A worker keeps the chart responsive during step refinement.
+const backend = (() => {
+  const source = document.getElementById("engine").textContent;
+  const workerCode = source + `
+    self.onmessage = ({data}) => {
+      try {
+        self.postMessage(MembCheck.analyze(data));
+      } catch (error) {
+        self.postMessage({error: error.message});
+      }
+    };`;
+
+  function analyze(input) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(new Blob([workerCode], {type:"text/javascript"}));
+      const worker = new Worker(url);
+      URL.revokeObjectURL(url);
+      worker.onmessage = ({data}) => {
+        worker.terminate();
+        if (data.error) reject(Error(data.error));
+        else resolve(data);
+      };
+      worker.onerror = event => {
+        worker.terminate();
+        reject(Error(event.message || "The browser blocked the solver worker."));
+      };
+      worker.postMessage(input);
+    });
+  }
+
+  return {
+    analyze, measurements,
+    normalize: Materials.normalize,
+    example: () => Materials.normalize(pv20)
+  };
+})();
+</script>
+<script>
+"use strict";
+
+// Resolve the minimum crack shear needed to keep each layer below yield.
+function crackState(point, panel, model) {
+  if (!point || point.crack_mm <= 0) return null;
+  const x = panel.steel_x, y = panel.steel_y;
+  const angle = point.angle_deg * Math.PI / 180;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const xx = c*c, yy = s*s;
+  let dx = 0, dy = 0;
+  if (model === "mcft1987" || model === "mcft2014") {
+    const f = point.f1_mpa;
+    const rx = x.ratio * (x.yield_mpa - point.steel_x_mpa);
+    const ry = y.ratio * (y.yield_mpa - point.steel_y_mpa);
+
+    // Normal equilibrium requires dx c² + dy s² = f. Shift excess to the other bar.
+    if (Math.abs(c) < 1e-12) dy = f;
+    else if (Math.abs(s) < 1e-12) dx = f;
+    else if (rx < f) {
+      dx = rx;
+      dy = f + (f - rx) * xx / yy;
+    } else if (ry < f) {
+      dy = ry;
+      dx = f + (f - ry) * yy / xx;
+    } else {
+      dx = dy = f;
+    }
+  }
+
+  const fx = point.fx_mpa - x.ratio * point.steel_x_mpa - dx;
+  const fy = point.fy_mpa - y.ratio * point.steel_y_mpa - dy;
+  const v = point.vxy_mpa;
+  return {
+    fx_mpa: fx, fy_mpa: fy, vxy_mpa: v,
+    crack_shear_mpa: (fy - fx) * c * s + v * (xx - yy),
+    crack_normal_mpa: fx * xx + fy * yy + 2 * v * c * s,
+    crack_steel_x_mpa: x.ratio ? point.steel_x_mpa + dx / x.ratio : null,
+    crack_steel_y_mpa: y.ratio ? point.steel_y_mpa + dy / y.ratio : null
+  };
+}
+</script>
+<script>
+"use strict";
+
+// Each case is a fresh analysis. Never carry steel history between paths.
+const studies = (() => {
+  const parameters = {
+    strength: ["Concrete strength", "concrete.strength_mpa"],
+    tension: ["Tensile strength", "concrete.tensile_strength_mpa"],
+    aggregate: ["Aggregate size", "concrete.aggregate_mm"],
+    yieldX: ["Steel X yield", "steel_x.yield_mpa"],
+    yieldY: ["Steel Y yield", "steel_y.yield_mpa"],
+    ratioX: ["Steel X ratio", "steel_x.ratio"],
+    ratioY: ["Steel Y ratio", "steel_y.ratio"],
+    spacing: ["Both crack spacings", "crack_spacing_x_mm", "crack_spacing_y_mm"],
+    preload: ["Initial X stress"]
+  };
+
+  function automaticTension(fc, model) {
+    if (model === "mcft1987") return 0.3321819 * Math.sqrt(fc);
+    if (model === "mcft2014") return Math.min(0.15 * fc, 1.4 * (1 + 0.01 * fc));
+    return 0.3 * fc ** (2/3);
+  }
+
+  function vary(input, parameter, sign) {
+    const test = structuredClone(input);
+    const concrete = test.panel.concrete;
+    if (parameter === "preload") {
+      test.initial[0] += sign * 0.1 * concrete.strength_mpa;
+      return test;
+    }
+    if (parameter === "tension" && concrete.tensile_strength_mpa == null) {
+      concrete.tensile_strength_mpa = automaticTension(concrete.strength_mpa, input.model);
+    }
+    for (const path of parameters[parameter].slice(1)) {
+      const keys = path.split(".");
+      const field = keys.pop();
+      const group = keys.reduce((obj, key) => obj[key], test.panel);
+      group[field] *= 1 + 0.2 * sign;
+    }
+    return test;
+  }
+
+  function ray(input, axis, i, count) {
+    const angle = Math.PI * i / count;
+    const axial = 2 * i === count ? 0 : -Math.cos(angle);
+    const shear = i === 0 || i === count ? 0 : Math.sin(angle);
+    const vector = axis === "x" ? [axial, 0, shear] : [0, axial, shear];
+    return { ...input, vector, initial: [0, 0, 0], control: shear ? "gxy" : "e" + axis };
+  }
+
+  function peak(trace) {
+    const rows = trace.rows;
+    const p = rows.reduce((a,b) => b.load_factor > a.load_factor ? b : a);
+    const status = trace.stop !== "strain_limit" ? trace.stop :
+      p === rows.at(-1) ? "at limit" : "sampled";
+    return { point: p, status };
+  }
+
+  async function sensitivity(input, parameter, solve) {
+    const change = parameter === "preload" ? "0.10 f′c" : "20%";
+    const series = [];
+    const key = input.vector[2] !== 0 ? "vxy_mpa" :
+      Math.abs(input.vector[0]) >= Math.abs(input.vector[1]) ? "fx_mpa" : "fy_mpa";
+    const name = {vxy_mpa:"Shear",fx_mpa:"X stress",fy_mpa:"Y stress"}[key];
+    for (const sign of [0, -1, 1]) {
+      const label = sign === 0 ? "Base" : (sign < 0 ? "−" : "+") + change;
+      const trace = await solve(vary(input, parameter, sign));
+      const points = trace.rows.map(row => ({
+        x: row[trace.control + "_mm_m"], y: row[key], restart: row.restart,
+        status: trace.stop === "strain_limit" ? "sampled" : trace.stop
+      }));
+      series.push({label, points});
+    }
+    return {
+      series, xLabel: components[input.control] + " · mm/m", yLabel: name + " · MPa",
+      note: "Only the selected input changes. Automatic tensile strength follows concrete strength."
+    };
+  }
+
+  async function interaction(input, axis, solve) {
+    const count = 24;
+    const points = [];
+    for (let i = 0; i <= count; i++) {
+      const trace = await solve(ray(input, axis, i, count));
+      const { point, status } = peak(trace);
+      const valid = point.load_factor > 0;
+      points.push({
+        x: valid ? point["f" + axis + "_mpa"] : null,
+        y: valid ? point.vxy_mpa : null,
+        status: valid ? status : "no positive load", angle: i * 180 / count
+      });
+    }
+    const mirrored = points.map(p => ({...p, y: p.y === null ? null : -p.y}));
+    return {
+      series: [{label:"Positive shear", points}, {label:"Reflected shear", points:mirrored}],
+      xLabel: axis.toUpperCase() + " stress · MPa", yLabel:"Shear · MPa",
+      note: "25 proportional paths start at zero with the other normal stress fixed at zero. " +
+        "Shear symmetry gives the reflected branch. Hollow dots mark maxima at the strain limit. " +
+        "Orange crosses mark incomplete runs and are excluded from the lines."
+    };
+  }
+
+  return { parameters, vary, ray, sensitivity, interaction };
+})();
+</script>
+<script>
+"use strict";
+
+// All state views share the selected solved point. Angles use an upward Y axis.
+const diagrams = (() => {
+  const ns = "http://www.w3.org/2000/svg";
+
+  function element(parent, name, attributes, text = "") {
+    const item = document.createElementNS(ns, name);
+    for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, value);
+    item.textContent = text;
+    parent.append(item);
+    return item;
+  }
+
+  function line(parent, x1, y1, x2, y2, stroke, width = 1) {
+    return element(parent, "line", { x1, y1, x2, y2, stroke, "stroke-width": width });
+  }
+
+  function panel(svg, point, color, id) {
+    const clip = element(svg, "clipPath", { id });
+    const bounds = { x: 40, y: 10, width: 120, height: 120 };
+    element(clip, "rect", bounds);
+    element(svg, "rect", { ...bounds, fill: "#f2f7f6", stroke: "#a8bcbd" });
+    for (let i = 10; i < 120; i += 20) {
+      line(svg, 40 + i, 10, 40 + i, 130, "#cddcdc");
+      line(svg, 40, 10 + i, 160, 10 + i, "#cddcdc");
+    }
+    const area = element(svg, "g", { "clip-path": "url(#" + id + ")" });
+    const frame = element(area, "g", { transform: "rotate(" + (-point.angle_deg) + " 100 70)" });
+    if (point.crack_mm > 0) {
+      for (let x = 25; x < 180; x += 30) {
+        line(frame, x, -20, x, 160, color, Math.min(4, 1 + point.crack_mm * 2));
+      }
+    }
+    line(frame, 49, 70, 151, 70, "#16343e", 1.6);
+    element(frame, "path", { d: "M49 70l8 -4v8Z M151 70l-8 -4v8Z", fill: "#16343e" });
+    element(svg, "text", {x: 165, y: 130}, "x");
+    element(svg, "text", {x: 27, y: 18}, "y");
+    return "ε₁ axis " + point.angle_deg.toFixed(1) + "° · w " + point.crack_mm.toFixed(3) + " mm";
+  }
+
+  function deformation(svg, p, color, scale) {
+    const square = [[-1,-1], [1,-1], [1,1], [-1,1]];
+    const outline = factor => square.map(([x,y]) => {
+      const dx = (p.ex_mm_m * x + 0.5 * p.gxy_mm_m * y) / 1000;
+      const dy = (p.ey_mm_m * y + 0.5 * p.gxy_mm_m * x) / 1000;
+      return [100 + 46 * (x + factor * dx), 70 - 46 * (y + factor * dy)].join(",");
+    }).join(" ");
+    element(svg, "polygon", { points: outline(0), fill: "none", stroke: "#657782", "stroke-dasharray": "4 2" });
+    element(svg, "polygon", { points: outline(scale), fill: color, "fill-opacity": 0.1,
+                             stroke: color, "stroke-width": 2 });
+    return "Strain magnified ×" + scale.toFixed(1);
+  }
+
+  function mohr(svg, p, color, strain, scale) {
+    const a = strain ? p.ex_mm_m : p.fx_mpa;
+    const b = strain ? p.ey_mm_m : p.fy_mpa;
+    const shear = strain ? p.gxy_mm_m / 2 : p.vxy_mpa;
+    const center = (a + b) / 2;
+    const radius = Math.hypot((a - b) / 2, shear);
+    const x = value => 100 + value * scale;
+    line(svg, 8, 70, 192, 70, "#b2c5c6");
+    line(svg, 100, 10, 100, 130, "#b2c5c6");
+    element(svg, "circle", { cx: x(center), cy: 70, r: radius * scale, fill: "none",
+                             stroke: color, "stroke-width": 2 });
+    line(svg, x(a), 70 - shear * scale, x(b), 70 + shear * scale, color);
+    if (p.crack_normal_mpa != null) {
+      const faceX = x(p.crack_normal_mpa), faceY = 70 - p.crack_shear_mpa * scale;
+      line(svg, x(center), 70, faceX, faceY, "#16343e");
+      element(svg, "circle", {cx:faceX, cy:faceY, r:4, fill:"#16343e"});
+    } else element(svg, "circle", {cx: x(a), cy: 70 - shear * scale, r: 3.5, fill: color});
+    element(svg, "text", {x: 106, y: 15}, strain ? "γ/2" : "τ");
+    element(svg, "text", {x: 181, y: 85}, strain ? "ε" : "σ");
+    return [center - radius, center + radius].map(v => (Math.abs(v) < 0.0005 ? 0 : v).toFixed(3)).join(" to ") +
+      (strain ? " mm/m" : " MPa");
+  }
+
+  function render(points, models, labels, colors) {
+    const mode = document.getElementById("view").value;
+    const host = document.getElementById("diagrams");
+    host.replaceChildren();
+    const strain = mode === "strain";
+    const extent = Math.max(1e-12, ...points.filter(Boolean).map(p =>
+      mode === "shape" ? Math.max(Math.abs(p.ex_mm_m), Math.abs(p.ey_mm_m)) + Math.abs(p.gxy_mm_m)/2 :
+      strain ? Math.max(Math.abs(p.e1_mm_m), Math.abs(p.e2_mm_m)) :
+      Math.abs(p.fx_mpa + p.fy_mpa)/2 + Math.hypot((p.fx_mpa - p.fy_mpa)/2, p.vxy_mpa)
+    ));
+    for (const [i, model] of models.entries()) {
+      const point = points[i];
+      const card = document.createElement("figure");
+      card.className = model;
+      card.textContent = labels[model];
+      host.append(card);
+      if (!point) {
+        card.append(mode === "crack" ? " · No open crack at this point" : " · Outside curve");
+        continue;
+      }
+      const svg = element(card, "svg", {viewBox: "0 0 200 140", role: "img"});
+      const caption = document.createElement("figcaption");
+      const color = colors[model];
+      if (mode === "panel") caption.textContent = panel(svg, point, color, "clip-" + model);
+      else if (mode === "shape") caption.textContent = deformation(svg, point, color, Math.min(100, 420 / extent));
+      else caption.textContent = mohr(svg, point, color, strain, 56 / extent);
+      svg.setAttribute("aria-label", labels[model] + " " + caption.textContent);
+      card.append(caption);
+    }
+  }
+  return { render };
+})();
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const labels = {mcft1987:"MCFT 1987", mcft2014:"MCFT 2014", cmm:"CMM panel", csfm:"CSFM panel"};
+const colors = {mcft1987:"#c45821", mcft2014:"#007966", cmm:"#6250b2", csfm:"#0879b4"};
+const dashes = {mcft2014:"none", mcft1987:"7 3", cmm:"3 3", csfm:"12 3 2 3"};
+const components = {ex:"εx", ey:"εy", gxy:"γxy"};
+const modes = {response:"Response curves", stress:"Prescribed stress", strain:"Prescribed strain"};
+const fields = [];
+let panelName, result, request, abscissa, xScale, yScale, plotRows, anchor;
+let revision = 0;
+let xKey, selectedPoints, initialPanel;
+
+function numeric(group, id, label, optional=false) {
+  const wrapper = document.createElement("label");
+  wrapper.textContent = label;
+  const input = document.createElement("input");
+  input.type = "number";
+  input.step = "any";
+  input.id = id;
+  input.required = !optional;
+  if (optional) input.placeholder = "Auto";
+  wrapper.append(input);
+  $(group).append(wrapper);
+  return input;
+}
+
+function field(group, key, label, scale=1, optional=false) {
+  const input = numeric(group, key, label, optional);
+  fields.push({key, scale, input});
+}
+
+field("concrete","concrete.strength_mpa","f′c · MPa");
+field("concrete","concrete.peak_strain","Peak · mm/m",1000);
+field("concrete","concrete.tensile_strength_mpa","ft · MPa",1,true);
+field("concrete","concrete.aggregate_mm","Aggregate · mm");
+field("concrete","concrete.free_strain","Free · mm/m",1000);
+field("concrete","concrete.bond_parameter_mm","Bond · mm");
+field("concrete","concrete.fracture_energy_n_mm","GF · N/mm");
+for (const [property, name, scale] of [
+  ["ratio","ratio · %",100],["yield_mpa","yield · MPa",1],
+  ["modulus_mpa","E · GPa",0.001],["initial_strain","initial · mm/m",1000]
+]) {
+  for (const axis of ["x","y"]) field("steel","steel_"+axis+"."+property,axis.toUpperCase()+" "+name,scale);
+}
+for (const axis of ["x","y"]) field("steel","crack_spacing_"+axis+"_mm",axis.toUpperCase()+" spacing · mm");
+
+function vector(group, values, strain=false) {
+  $(group).replaceChildren();
+  const names = strain ? Object.values(components) : ["σx","σy","τxy"];
+  names.forEach((name,i) => numeric(group, group+i, name).value = values[i]);
+}
+const values = group => [0,1,2].map(i => $(group+i).valueAsNumber);
+
+function setMode() {
+  const mode = $("mode").value;
+  $("path").hidden = mode !== "response";
+  $("solver").hidden = mode === "strain";
+  $("vectorLabel").textContent = {response:"Load direction · MPa",stress:"Stress · MPa",strain:"Strain · mm/m"}[mode];
+  vector("vector",[0,0,mode === "stress" ? 2 : 1],mode === "strain");
+  for (const input of $("path").querySelectorAll("input")) input.disabled = $("path").hidden;
+}
+
+function toggleEnergy() {
+  const energy = $("concrete.fracture_energy_n_mm");
+  energy.disabled = energy.parentElement.hidden = $("law").value !== "energy";
+  if (!energy.disabled && !energy.value) energy.value = 0.1;
+  updateMethodInfo();
+}
+
+function updateMethodInfo() {
+  const selected = $("model").value;
+  const fieldsOnly = ["cmm","csfm","fields"].includes(selected);
+  $("fieldInfo").hidden = !fieldsOnly && selected !== "all";
+  $("law").parentElement.hidden = fieldsOnly;
+  $("concrete.fracture_energy_n_mm").parentElement.hidden = fieldsOnly || $("law").value === "preset";
+  $("concrete.bond_parameter_mm").parentElement.hidden = fieldsOnly || $("law").value !== "preset";
+  $("concrete.aggregate_mm").parentElement.hidden = fieldsOnly;
+  for (const input of $("concrete").querySelectorAll("input")) {
+    input.required = !input.parentElement.hidden && input.id !== "concrete.tensile_strength_mpa";
+  }
+}
+
+function loadPanel(panel, name) {
+  panelName = name;
+  for (const {key,scale,input} of fields) {
+    const value = key.split(".").reduce((obj,part) => obj[part],panel);
+    input.value = value == null ? "" : Number((value * scale).toPrecision(15));
+  }
+  $("model").value = panel.concrete.model;
+  $("law").value = panel.concrete.fracture_energy_n_mm == null ? "preset" : "energy";
+  toggleEnergy();
+}
+
+function panelInput() {
+  const selected = $("model").value;
+  const model = Object.hasOwn(labels, selected) ? selected : selected === "fields" ? "cmm" : "mcft2014";
+  const panel = {concrete:{model},steel_x:{},steel_y:{}};
+  for (const {key,scale,input} of fields) {
+    const path = key.split(".");
+    const last = path.pop();
+    const section = path.length ? panel[path[0]] : panel;
+    if (input.parentElement.hidden && !input.value && !input.disabled) continue;
+    section[last] = input.disabled || input.value === "" ? null : input.valueAsNumber / scale;
+  }
+  return panel;
+}
+
+function notice(text="") {
+  $("notice").hidden = !text;
+  $("notice").textContent = text;
+}
+function dirty() {
+  revision++;
+  $("status").textContent = "Inputs changed. Run to refresh results.";
+  if (result) notice("Showing the previous run. Inputs have changed.");
+}
+
+async function run() {
+  const version = revision;
+  const input = {
+    mode:$("mode").value,model:$("model").value,method:$("method").value,
+    vector:values("vector"),initial:values("initial"),control:$("control").value || null,
+    limit:$("limit").valueAsNumber,panel:panelInput()
+  };
+  $("run").disabled = true;
+  $("status").textContent = "Solving…";
+  try {
+    const {results} = await backend.analyze(input);
+    if (version !== revision) return;
+    result = results;
+    request = input;
+    const path = input.mode === "response";
+    $("title").textContent = modes[input.mode];
+    $("context").textContent = [panelName,path || input.mode === "stress" ? input.method : "",
+      input.panel.concrete.fracture_energy_n_mm && results.some(r=>r.model.startsWith("mcft")) ? "MCFT exponential" : ""].filter(Boolean).join("  /  ");
+    $("chart").hidden = !path;
+    $("assumptions").hidden = !results.some(r => ["cmm","csfm"].includes(r.model));
+    const warnings = results.filter(r=>r.error || r.stop === "point_limit")
+      .map(r=>labels[r.model]+" · Partial response. "+(r.error || "Point limit reached."));
+    notice(warnings.join("  "));
+    $("status").textContent = warnings.length ? "Partial results" : "Analysis complete";
+    $("legend").replaceChildren();
+    for (const r of result) {
+      const tag = document.createElement("span");
+      tag.className = r.model;
+      tag.textContent = labels[r.model];
+      $("legend").append(tag);
+    }
+    if (path) {
+      const magnitude = input.vector.map(Math.abs);
+      $("metric").value = ["fx_mpa","fy_mpa","vxy_mpa"][magnitude.indexOf(Math.max(...magnitude))];
+      abscissa = result[0].control+"_mm_m";
+      $("horizontal").value = "";
+    }
+    studyView.reset();
+    if (!path) inspect(result.map(r => r.rows[0]));
+    $("csv").disabled = $("json").disabled = false;
+  } catch (err) {
+    if (version !== revision) return;
+    $("status").textContent = err.message;
+    notice(err.message+(result ? " Showing the previous run." : ""));
+  } finally {
+    $("run").disabled = false;
+  }
+}
+
+function svg(tag, attrs, text="") {
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [name,value] of Object.entries(attrs)) el.setAttribute(name,value);
+  el.textContent = text;
+  $("plot").append(el);
+  return el;
+}
+
+function axis(values, count, start, end) {
+  const lo = Math.min(0,...values), hi = Math.max(0,...values);
+  const step = ((hi-lo) || 1)/count;
+  const base = 10**Math.floor(Math.log10(step));
+  const tick = ([1,2,2.5,5,10].find(v => v*base >= step) || 10)*base;
+  const min = Math.floor(lo/tick), max = Math.ceil(hi/tick) || (min === 0 ? 1 : 0);
+  const ticks = Array.from({length:max-min+1},(_,i) => Number(((i+min)*tick).toPrecision(9)));
+  return {ticks,pos:x => start+(end-start)*(x/tick-min)/(max-min)};
+}
+const fmt = n => n == null ? "—" : (Math.abs(n)<0.0005 ? 0 : n).toFixed(3);
+const largest = (rows,key) => rows.reduce((a,b) => Math.abs(b[key])>Math.abs(a[key]) ? b : a);
+const nearest = (rows,x) => rows.reduce((a,b) =>
+  Math.abs(b[abscissa]-x)<Math.abs(a[abscissa]-x) ? b : a);
+
+function measuredPoints(metric) {
+  if (!backend.measurements || metric !== "vxy_mpa" || xKey !== "gxy_mm_m") return [];
+  const [x, y, shear] = request.vector;
+  if (x || y || shear <= 0 || request.initial.some(v => v !== 0)) return [];
+  const matches = fields.every(({key}) => {
+    const get = panel => key.split(".").reduce((value, part) => value[part], panel);
+    const a = get(request.panel), b = get(initialPanel);
+    return a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b) < 1e-10);
+  });
+  return matches ? backend.measurements.filter(([strain]) => strain <= request.limit) : [];
+}
+
+function draw() {
+  if (!result || $("chart").hidden) return;
+  const plot = $("plot"), metric = $("metric").value;
+  plot.replaceChildren();
+  const width = plot.clientWidth, height = plot.clientHeight;
+  const left=48, right=width-12, top=15, bottom=height-24;
+  const rows = result.flatMap(r=>r.rows);
+  xKey = $("horizontal").value || abscissa;
+  $("xlabel").textContent = $("horizontal").value ?
+    $("horizontal").selectedOptions[0].text : components[result[0].control]+" · mm/m";
+  const lab = measuredPoints(metric);
+  $("legend").querySelector(".lab")?.remove();
+  if (lab.length) {
+    const label = document.createElement("span");
+    label.textContent = "PV20 measured";
+    label.className = "lab";
+    $("legend").append(label);
+  }
+  const x = axis([...rows.map(r=>r[xKey]), ...lab.map(p=>p[0])],Math.max(3,Math.floor(width/80)),left,right);
+  const y = axis([...rows.map(r=>r[metric]), ...lab.map(p=>p[1])],6,bottom,top);
+  xScale = x.pos;
+  yScale = y.pos;
+  for (const tick of x.ticks) {
+    svg("line",{x1:x.pos(tick),x2:x.pos(tick),y1:top,y2:bottom,stroke:"#e7eded"});
+    svg("text",{x:x.pos(tick),y:height-5,"text-anchor":"middle"},tick);
+  }
+  for (const tick of y.ticks) {
+    svg("line",{x1:left,x2:right,y1:y.pos(tick),y2:y.pos(tick),stroke:tick ? "#dfe8e6" : "#95a9ac"});
+    svg("text",{x:left-9,y:y.pos(tick)+4,"text-anchor":"end"},tick);
+  }
+  $("summary").replaceChildren();
+  for (const {model,rows} of result) {
+    const color = colors[model];
+    const d = rows.map((r,i)=>(!i || r.restart ? "M":"L")+x.pos(r[xKey])+","+y.pos(r[metric])).join(" ");
+    svg("path",{d,stroke:color,fill:"none","stroke-width":2.7,
+      "stroke-dasharray":dashes[model]});
+    const peak = largest(rows,metric);
+    const info = document.createElement("div");
+    info.className=model;
+    const restart = rows.find(r=>r.restart);
+    if (restart) {
+      svg("circle",{cx:x.pos(restart[xKey]),cy:y.pos(restart[metric]),r:4,fill:color});
+    }
+    info.textContent = labels[model]+" · Signed peak";
+    const value = document.createElement("b");
+    value.textContent = fmt(peak[metric])+" "+($("metric").selectedOptions[0].text.split(" · ")[1] || "");
+    const detail = document.createElement("small");
+    detail.textContent = "At "+fmt(peak[xKey])+" mm/m · "+rows.length+" points"+
+      (restart ? " · Restart at "+fmt(restart[xKey])+" mm/m" : "");
+    info.append(value,detail);
+    $("summary").append(info);
+  }
+  for (const [strain, stress] of lab) {
+    const marker = svg("circle", {cx:x.pos(strain), cy:y.pos(stress), r:4, fill:"#192f38", stroke:"white"});
+    const title = document.createElementNS(marker.namespaceURI,"title");
+    title.textContent = strain + " mm/m · " + stress + " MPa";
+    marker.append(title);
+  }
+  plotRows = [...new Map(rows.map(r => [r[abscissa],r])).values()]
+    .sort((a,b)=>a[abscissa]-b[abscissa]);
+  $("cursor").max = plotRows.length-1;
+  anchor = svg("g",{});
+  goPeak();
+}
+
+function goPeak() {
+  const peak = largest(result.flatMap(r => r.rows),$("metric").value);
+  selectPoint(plotRows.findIndex(p => p[abscissa] === peak[abscissa]));
+}
+function selectPoint(index) {
+  $("cursor").value = index;
+  const x = plotRows[index][abscissa];
+  anchor.replaceChildren();
+  if (xKey === abscissa) anchor.append(svg("line",{x1:xScale(x),x2:xScale(x),y1:10,y2:$("plot").clientHeight-24,
+    stroke:"#506873","stroke-dasharray":"3 3"}));
+  const points = result.map(({rows}) => {
+    const start=rows[0][abscissa], end=rows.at(-1)[abscissa];
+    return x<Math.min(start,end) || x>Math.max(start,end) ? null : nearest(rows,x);
+  });
+  points.forEach((point,i) => {
+    if (point) anchor.append(svg("circle",{cx:xScale(point[xKey]),cy:yScale(point[$("metric").value]),
+      r:4,stroke:"white","stroke-width":1.5,fill:colors[result[i].model]}));
+  });
+  inspect(points);
+}
+
+function crackPoints() {
+  return selectedPoints.map((point, i) => crackState(point, request.panel, result[i].model));
+}
+
+function drawDiagrams() {
+  if (!selectedPoints) return;
+  const points = $("view").value === "crack" ? crackPoints() : selectedPoints;
+  diagrams.render(points, result.map(r => r.model), labels, colors);
+  $("viewNote").textContent = {
+    panel: "The arrow follows the major principal strain. Crack lines show orientation only. Spacing and thickness are schematic.",
+    shape: "Dashed outlines show the undeformed panel. All models share a magnification.",
+    crack: "Concrete stress at the open crack. The dark dot marks the crack face. MCFT uses the minimum shear needed to keep each bar within yield.",
+    stress: "The dot marks the X face. Captions give the principal panel stresses, including reinforcement.",
+    strain: "The dot marks the X face. The vertical coordinate is half the engineering shear strain."
+  }[$("view").value];
+}
+
+function inspect(points) {
+  selectedPoints = points;
+  drawDiagrams();
+  const local = crackPoints();
+  points = points.map((p, i) => p && ({
+    ...p, crack_shear: local[i]?.crack_shear_mpa,
+    local_x: local[i]?.crack_steel_x_mpa, local_y: local[i]?.crack_steel_y_mpa
+  }));
+  const entries = [
+    ["ex_mm_m","εx · mm/m"],["ey_mm_m","εy · mm/m"],["gxy_mm_m","γxy · mm/m"],
+    ["e1_mm_m","ε₁ · mm/m"],["e2_mm_m","ε₂ · mm/m"],
+    ["fx_mpa","σx · MPa"],["fy_mpa","σy · MPa"],["vxy_mpa","τxy · MPa"],
+    ["steel_x_mpa","Steel X · MPa"],["steel_y_mpa","Steel Y · MPa"],
+    ["f1_mpa","Concrete f₁ · MPa"],["f2_mpa","Concrete f₂ · MPa"],
+    ["angle_deg","Principal angle · °"],["crack_mm","Crack width · mm"],
+    ["crack_shear","Crack shear · MPa"],["local_x","X steel at crack · MPa"],
+    ["local_y","Y steel at crack · MPa"],
+    ["residual_mpa","Residual · MPa"],["iterations","Iterations"]
+  ];
+  $("hint").textContent = request.mode === "response" ? "Nearest solved points" : "";
+  const table = $("data");
+  table.replaceChildren();
+  const header = table.insertRow();
+  for (const label of ["Quantity",...result.map(r=>labels[r.model])]) {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    header.append(cell);
+  }
+  for (const [key,label] of entries) {
+    if (points.every(p=>p?.[key] == null)) continue;
+    const row = table.insertRow();
+    row.insertCell().textContent = label;
+    for (const p of points) {
+      const n=p?.[key];
+      row.insertCell().textContent = n == null ? "—" : key==="iterations" ? n :
+        key==="residual_mpa" ? n.toExponential(2) : fmt(n);
+    }
+  }
+}
+
+function download(name,contents,mime="application/json") {
+  const url = URL.createObjectURL(new Blob([contents],{type:mime}));
+  const link = document.createElement("a");
+  link.href=url;
+  link.download=name;
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("csv").onclick = () => {
+  const localKeys = ["crack_shear_mpa","crack_normal_mpa","crack_steel_x_mpa","crack_steel_y_mpa"];
+  const lines = [["model","method",...Object.keys(result[0].rows[0]),...localKeys]];
+  for (const {model,rows} of result) {
+    for (const row of rows) {
+      const local = crackState(row, request.panel, model);
+      lines.push([model, request.method, ...Object.values(row), ...localKeys.map(k => local?.[k])]);
+    }
+  }
+  download("response.csv",lines.map(line=>line.join(",")).join("\r\n"),"text/csv");
+};
+$("json").onclick = () => download("analysis.json",JSON.stringify({request,result},null,2));
+$("save").onclick = async () => {
+  try {
+    const panel=await backend.normalize(panelInput());
+    download("panel.json",JSON.stringify(panel,null,2));
+    $("status").textContent = "Saved material settings and spacing.";
+  } catch(err) { notice(err.message); }
+};
+$("open").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  try {
+    const body = JSON.parse(await file.text());
+    if (body.request) {
+      const r = body.request;
+      if (!Object.hasOwn(modes,r.mode) || !["both","all","fields",...Object.keys(labels)].includes(r.model) ||
+          !["newton","anderson","secant"].includes(r.method) ||
+          ![r.vector,r.initial].every(v=>Array.isArray(v) && v.length===3 && v.every(Number.isFinite))) {
+        throw Error("Invalid analysis settings.");
+      }
+    }
+    const panel = await backend.normalize(body.request?.panel || body);
+    loadPanel(panel,file.name);
+    if (body.request) {
+      const r = body.request;
+      for (const key of ["mode","model","method","control","limit"]) $(key).value = r[key] ?? "";
+      setMode();
+      updateMethodInfo();
+      vector("vector",r.vector,r.mode==="strain");
+      vector("initial",r.initial);
+    }
+    dirty();
+    $("form").requestSubmit();
+  } catch(err) { notice(err.message); }
+  $("file").value = "";
+};
+$("mode").onchange=setMode;
+$("model").onchange=updateMethodInfo;
+$("law").onchange=toggleEnergy;
+$("form").oninput = e => {
+  if (fields.some(f=>f.input===e.target) || e.target.id==="law") panelName="Custom panel";
+  dirty();
+};
+$("form").addEventListener("invalid",e=>{
+  const section=e.target.closest("details");
+  if (section) section.open=true;
+},true);
+$("form").onsubmit = e => { e.preventDefault(); run(); };
+$("view").onchange=drawDiagrams;
+$("horizontal").onchange=draw;
+$("metric").onchange=() => {
+  const paired = {f1_mpa:"e1_mm_m", f2_mpa:"e2_mm_m"};
+  $("horizontal").value = paired[$("metric").value] || "";
+  draw();
+};
+$("peak").onclick=goPeak;
+$("cursor").oninput = e => selectPoint(+e.target.value);
+$("plot").onpointermove = e => {
+  if (!plotRows) return;
+  const bounds = $("plot").getBoundingClientRect();
+  const px = e.clientX - bounds.left, py = e.clientY - bounds.top;
+  const metric = $("metric").value;
+  // Principal strain can reverse. Pick the nearest plotted point in two dimensions.
+  let best = Infinity, target;
+  for (const {rows} of result) {
+    for (const point of rows) {
+      const dy = xKey === abscissa ? 0 : yScale(point[metric]) - py;
+      const distance = (xScale(point[xKey]) - px) ** 2 + dy ** 2;
+      if (distance < best) {
+        best = distance;
+        target = point[abscissa];
+      }
+    }
+  }
+  selectPoint(plotRows.findIndex(row => row[abscissa] === target));
+};
+new ResizeObserver(draw).observe($("plot"));
+async function reset() {
+  $("form").reset();
+  document.querySelectorAll("details").forEach(section=>section.open=false);
+  initialPanel = await backend.example();
+  loadPanel(initialPanel,"PV20");
+  $("model").value="all";
+  updateMethodInfo();
+  setMode();
+  vector("initial",[0,0,0]);
+  revision++;
+  await run();
+}
+$("reset").onclick=reset;
+$("csv").disabled=$("json").disabled=true;
+window.addEventListener("DOMContentLoaded", () => reset().catch(err => notice(err.message)));
+</script>
+<script>
+"use strict";
+
+const studyView = (() => {
+  const plot = $("studyPlot");
+  const palette = ["#007966", "#6250b2", "#c45821"];
+  let current, samplePoints, marker, generation = 0;
+
+  function element(tag, attrs, text = "") {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key,value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.textContent = text;
+    plot.append(node);
+    return node;
+  }
+
+  function select(index) {
+    const sample = samplePoints[index];
+    $("studyCursor").value = index;
+    marker.setAttribute("cx", sample.cx);
+    marker.setAttribute("cy", sample.cy);
+    const { x, y, status } = sample.point;
+    $("studyReadout").textContent = [
+      sample.label, current.xLabel.split(" · ")[0] + " " + fmt(x),
+      current.yLabel.split(" · ")[0] + " " + fmt(y) + " MPa", status
+    ].join("  /  ");
+  }
+
+  function drawStudy() {
+    if (!current || $("study").hidden) return;
+    plot.replaceChildren();
+    const width = plot.clientWidth, height = plot.clientHeight;
+    const valid = current.series.flatMap(s => s.points).filter(p => p.x !== null);
+    if (!valid.length) throw Error("No converged study points.");
+    const x = axis(valid.map(p => p.x), Math.max(3, Math.floor(width/85)), 48, width-19);
+    const y = axis(valid.map(p => p.y), 6, height-30, 14);
+    for (const tick of x.ticks) {
+      element("line", {x1:x.pos(tick), x2:x.pos(tick), y1:14, y2:height-30, stroke:tick ? "#e7eded" : "#95a9ac"});
+      element("text", {x:x.pos(tick), y:height-9, "text-anchor":"middle"}, tick);
+    }
+    for (const tick of y.ticks) {
+      element("line", {x1:48, x2:width-19, y1:y.pos(tick), y2:y.pos(tick), stroke:tick ? "#e7eded" : "#95a9ac"});
+      element("text", {x:40, y:y.pos(tick)+4, "text-anchor":"end"}, tick);
+    }
+
+    samplePoints = [];
+    $("studyLegend").replaceChildren();
+    for (const [i,series] of current.series.entries()) {
+      const color = palette[i];
+      const tag = document.createElement("span");
+      tag.className = ["mcft2014", "cmm", "mcft1987"][i];
+      tag.textContent = series.label;
+      $("studyLegend").append(tag);
+      let d = "", move = true;
+      for (const point of series.points) {
+        if (point.x === null) {
+          move = true;
+          continue;
+        }
+        const cx = x.pos(point.x), cy = y.pos(point.y);
+        samplePoints.push({point, cx, cy, label:series.label});
+        if (point.angle != null) {
+          if (!["sampled","at limit"].includes(point.status)) {
+            element("path", {d:`M${cx-4} ${cy-4}l8 8m-8 0l8 -8`, stroke:"#c45821", "stroke-width":2});
+            move = true;
+            continue;
+          }
+          element("circle", {cx, cy, r:3.5, fill:point.status === "at limit" ? "white" : color,
+                             stroke:color, "stroke-width":1.5});
+        }
+        d += (move || point.restart ? "M" : "L") + cx + "," + cy;
+        move = false;
+      }
+      const path = element("path", {d, stroke:color, fill:"none", "stroke-width":2.3,
+                                    "stroke-dasharray":["none","3 3","7 3"][i]});
+      // Keep open endpoint markers visible over the path.
+      plot.insertBefore(path, plot.querySelector("circle, path"));
+    }
+    marker = element("circle", {r:4.5, fill:"#192f38", stroke:"white"});
+    $("studyCursor").max = samplePoints.length - 1;
+    const peak = largest(samplePoints.map(s => s.point), "y");
+    select(samplePoints.findIndex(s => s.point === peak));
+  }
+
+  function invalidate() {
+    generation++;
+    current = null;
+    $("studyOutput").hidden = true;
+    $("studyStatus").textContent = "";
+  }
+
+  async function calculate() {
+    invalidate();
+    const token = generation;
+    const model = $("studyModel").value;
+    const trace = result.find(r => r.model === model);
+    const input = {...request, model, control:trace.control};
+    const sensitivity = $("sensitivityTab").getAttribute("aria-pressed") === "true";
+    const parameter = $("parameter").value;
+    const direction = $("studyAxis").value;
+    let step = 0;
+    async function solve(test) {
+      if (token !== generation) throw Error("Cancelled");
+      $("studyStatus").textContent = "Solving " + (++step) + " of " + (sensitivity ? 3 : 25) + "…";
+      const output = await backend.analyze(test);
+      return output.results[0];
+    }
+    try {
+      const data = sensitivity ? await studies.sensitivity(input, parameter, solve) :
+        await studies.interaction(input, direction, solve);
+      if (token !== generation) return;
+      current = data;
+      $("studyOutput").hidden = false;
+      $("studyY").textContent = data.yLabel;
+      $("studyX").textContent = data.xLabel;
+      $("studyNote").textContent = data.note;
+      const partial = data.series.filter(s => s.points.some(p => !["sampled","at limit"].includes(p.status)));
+      $("studyStatus").textContent = partial.length ? "Partial results. Check the status of each series in the CSV." : "";
+      drawStudy();
+    } catch (error) {
+      if (token !== generation) return;
+      invalidate();
+      $("studyStatus").textContent = error.message;
+    }
+  }
+
+  function switchTab(tab) {
+    invalidate();
+    const response = tab === "response";
+    for (const id of ["response", "sensitivity", "interaction"]) {
+      $(id+"Tab").setAttribute("aria-pressed", String(id === tab));
+    }
+    $("csv").textContent = response ? "Export CSV ↓" : "Response CSV ↓";
+    $("chart").hidden = !response || request.mode !== "response";
+    $("states").hidden = $("inspector").hidden = !response;
+    $("study").hidden = response;
+    $("title").textContent = response ? modes[request.mode] :
+      tab === "interaction" ? "Axial stress–shear interaction" : "Sensitivity";
+    if (response) {
+      draw();
+      return;
+    }
+    $("parameter").hidden = tab !== "sensitivity";
+    $("studyAxis").hidden = tab !== "interaction";
+    calculate();
+  }
+
+  function reset() {
+    $("tabs").hidden = request.mode !== "response";
+    $("studyModel").replaceChildren(...result.map(r => new Option(labels[r.model], r.model)));
+    switchTab("response");
+  }
+
+  for (const id of ["response", "sensitivity", "interaction"]) {
+    $(id+"Tab").onclick = () => switchTab(id);
+  }
+  for (const [key, [label]] of Object.entries(studies.parameters)) {
+    const suffix = key === "preload" ? " ±0.10 f′c" : " ±20%";
+    $("parameter").add(new Option(label + suffix, key));
+  }
+  for (const id of ["parameter","studyAxis","studyModel"]) $(id).onchange = calculate;
+  $("studyCursor").oninput = e => select(+e.target.value);
+  plot.onpointermove = event => {
+    if (!current) return;
+    const box = plot.getBoundingClientRect();
+    const x = event.clientX - box.left, y = event.clientY - box.top;
+    const distances = samplePoints.map(p => (p.cx - x)**2 + (p.cy - y)**2);
+    select(distances.indexOf(Math.min(...distances)));
+  };
+  $("studyCsv").onclick = () => {
+    const type = $("parameter").hidden ? $("studyAxis").value : $("parameter").value;
+    const rows = [["model","case","series","horizontal","vertical","x","y","status","restart","ray_deg"]];
+    for (const {label,points} of current.series) {
+      for (const p of points) {
+        rows.push([$("studyModel").value, type, label, current.xLabel, current.yLabel,
+                   p.x, p.y, p.status, !!p.restart, p.angle]);
+      }
+    }
+    download("MembCheck-" + type + ".csv", rows.map(row => row.join(",")).join("\r\n"), "text/csv");
+  };
+  new ResizeObserver(drawStudy).observe(plot);
+  return { reset };
+})();
+</script>
+</body></html>

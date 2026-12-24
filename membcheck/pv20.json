@@ -1,0 +1,19 @@
+{
+  "concrete": {
+    "model": "mcft1987",
+    "strength_mpa": 19.6,
+    "peak_strain": 0.0018,
+    "aggregate_mm": 6,
+    "bond_parameter_mm": 62
+  },
+  "steel_x": {
+    "ratio": 0.01781,
+    "yield_mpa": 460
+  },
+  "steel_y": {
+    "ratio": 0.00882,
+    "yield_mpa": 297
+  },
+  "crack_spacing_x_mm": 96,
+  "crack_spacing_y_mm": 103
+}

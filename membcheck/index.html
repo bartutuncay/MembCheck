@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MembCheck · Membrane analysis</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/backend.js"></script>
+<script defer src="/crack.js"></script>
+<script defer src="/studies.js"></script>
+<script defer src="/diagrams.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/study-view.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+    <path d="M3 30 14 6h23L26 30Z" stroke="#83eed0" stroke-width="2" fill="none"/>
+    <path d="M4 30 15 19l7 3L36 6M8 35h21L39 13" stroke="#83eed0" fill="none" stroke-width="2"/>
+  </svg>
+  <strong>MembCheck</strong><span>Membrane analysis</span>
+  <button id="open">Open panel</button><input id="file" hidden type="file" accept=".json">
+  <button id="save">Save panel</button>
+</div></header>
+<main>
+<aside>
+  <div class="head"><h2>Panel inputs</h2><button id="reset">Reset PV20</button></div>
+  <form id="form">
+    <label>Analysis<select id="mode">
+      <option value="response">Full response</option><option value="stress">Prescribed stress</option>
+      <option value="strain">Prescribed strain</option></select></label>
+    <label>Panel model<select id="model">
+      <option value="all">Compare all four models</option>
+      <option value="both">Compare MCFT presets</option>
+      <option value="fields">Compare CMM and CSFM</option>
+      <option value="mcft2014">MCFT 2014</option><option value="mcft1987">MCFT 1987</option>
+      <option value="cmm">CMM panel</option><option value="csfm">CSFM panel</option>
+    </select></label>
+    <small id="fieldInfo">CMM and CSFM use simplified, monotonic cracked panels. Tension softening options apply to MCFT only.</small>
+    <label id="solver">Equilibrium solver<select id="method">
+      <option value="newton">Newton · backtracking</option>
+      <option value="anderson">Anderson · accelerated secant</option>
+      <option value="secant">Damped secant</option>
+    </select></label>
+    <fieldset><legend id="vectorLabel">Load direction · MPa</legend><div class="grid" id="vector"></div></fieldset>
+    <div id="path">
+      <div class="grid">
+        <label>Control<select id="control"><option value="">Automatic</option>
+          <option value="gxy">γxy</option><option value="ex">εx</option><option value="ey">εy</option>
+        </select></label>
+        <label>Limit · mm/m<input id="limit" value="18" type="number" step="any" min="0.000001" max="50" required></label>
+      </div>
+      <details><summary>Initial stress <small>MPa</small></summary><div class="grid" id="initial"></div></details>
+    </div>
+    <details><summary>Concrete &amp; cracking</summary>
+      <label>Tension after cracking<select id="law"><option value="preset">Preset stiffening</option>
+      <option value="energy">Exponential softening</option></select></label>
+      <div class="grid pair" id="concrete"></div>
+    </details>
+    <details><summary>Reinforcement</summary><div class="grid pair" id="steel"></div></details>
+    <button id="run">Run analysis <span>→</span></button>
+    <div id="status" role="status"></div>
+  </form>
+</aside>
+<section>
+  <div class="head title"><div><div class="overline" id="context">PV20</div><h1 id="title">Response curves</h1></div>
+    <div><button id="json">Run JSON</button> <button id="csv">Export CSV ↓</button></div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <nav id="tabs" aria-label="Response plots" hidden>
+    <button id="responseTab">Response</button>
+    <button id="sensitivityTab">Sensitivity</button>
+    <button id="interactionTab">Interaction</button>
+  </nav>
+  <article id="study" hidden>
+    <div class="head">
+      <select id="studyModel" aria-label="Study model"></select>
+      <select id="parameter" aria-label="Sensitivity parameter"></select>
+      <select id="studyAxis" aria-label="Interaction axis">
+        <option value="x">X stress and shear</option>
+        <option value="y">Y stress and shear</option>
+      </select>
+    </div>
+    <p id="studyStatus" role="status"></p>
+    <div id="studyOutput" hidden>
+      <div class="head"><small id="studyY"></small><div id="studyLegend"></div></div>
+      <svg id="studyPlot" role="img" aria-label="Parametric response"></svg>
+      <label for="studyCursor" id="studyX"></label>
+      <input id="studyCursor" type="range" min="0" step="1" value="0">
+      <div class="head"><output id="studyReadout"></output><button id="studyCsv">Plot CSV ↓</button></div>
+      <p id="studyNote"></p>
+    </div>
+  </article>
+  <article id="chart">
+    <div class="head">
+      <select id="metric" aria-label="Chart quantity">
+        <option value="vxy_mpa">Shear stress · MPa</option>
+        <option value="fx_mpa">X stress · MPa</option><option value="fy_mpa">Y stress · MPa</option>
+        <option value="steel_x_mpa">X steel · MPa</option><option value="steel_y_mpa">Y steel · MPa</option>
+        <option value="f1_mpa">Principal tension · MPa</option>
+        <option value="f2_mpa">Principal compression · MPa</option>
+        <option value="angle_deg">Principal angle · °</option>
+        <option value="shear_limit_mpa">Crack shear limit · MPa</option>
+        <option value="crack_mm">Crack width · mm</option><option value="load_factor">Load factor</option>
+      </select>
+      <select id="horizontal" aria-label="Horizontal axis">
+        <option value="">Control strain</option>
+        <option value="ex_mm_m">εx · mm/m</option>
+        <option value="ey_mm_m">εy · mm/m</option>
+        <option value="gxy_mm_m">γxy · mm/m</option>
+        <option value="e1_mm_m">Principal ε₁ · mm/m</option>
+        <option value="e2_mm_m">Principal ε₂ · mm/m</option>
+      </select>
+      <div id="legend"></div>
+    </div>
+    <svg id="plot" role="img" aria-label="Calculated response curves"></svg>
+    <div class="head"><label for="cursor" id="xlabel"></label><button id="peak">Go to peak</button></div>
+    <input id="cursor" type="range" aria-label="Inspect point" min="0" value="0" step="1">
+    <div id="summary"></div>
+  </article>
+  <article id="states">
+    <div class="head"><h2>Panel state</h2>
+      <select id="view" aria-label="State diagram">
+        <option value="panel">Crack direction</option>
+        <option value="shape">Deformed panel</option>
+        <option value="stress">Mohr circle · panel stress</option>
+        <option value="crack">Mohr circle · concrete at crack</option>
+        <option value="strain">Mohr circle · total strain</option>
+      </select>
+    </div>
+    <div id="diagrams"></div>
+    <small id="viewNote"></small>
+  </article>
+  <article id="inspector">
+    <div class="head"><h2>Point details</h2><small id="hint"></small></div>
+    <p id="assumptions" hidden>Steel values are local crack stresses for CMM and CSFM and average stresses for MCFT. The two simplified models assume stabilized cracking, estimate crack width from spacing, and omit aggregate interlock, anchorage and cyclic unloading.</p>
+    <div class="tableWrap"><table id="data"></table></div>
+  </article>
+  <footer>Research use · One panel under in-plane loading · Tension positive<br>Inspired by Membrane-2000</footer>
+</section>
+</main>
+</body></html>
