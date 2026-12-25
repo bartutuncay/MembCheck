@@ -8,10 +8,11 @@ from membcheck import Concrete, SolverOptions, full_response, solve_load
 from membcheck.equilibrium import METHODS
 from membcheck.inputs import example, panel_from_dict
 from membcheck.web import analyze
-from validation.compare import compare, PRESETS
+from validation.compare import REFERENCE, compare, PRESETS
 
 
 class Methods(unittest.TestCase):
+    @unittest.skipUnless(REFERENCE.is_file(), "Optional PV20 chart exports unavailable")
     def test_all_methods_at_every_original_strain(self):
         for model, count, max_mae in (("mcft1987", 92, 0.007), ("mcft2014", 176, 0.010)):
             curves = []
@@ -48,6 +49,32 @@ class Methods(unittest.TestCase):
                 peaks.append(max(p.load_factor for p in trace.points))
                 self.assertEqual(sum(p.restarted for p in trace.points), int(model == "mcft1987"))
             self.assertAlmostEqual(*peaks, delta=0.001)
+
+    def test_post_peak_y_interaction_restarts(self):
+        # Peak and restart stresses are regression values, not measurements.
+        for model, degrees, peak, after in (
+            ("mcft1987", 45, 7.07938, 0.32519),
+            ("mcft1987", 52.5, 6.73724, 0.31951),
+            ("mcft1987", 142.5, 1.75559, 0.13088),
+            ("cmm", 52.5, 6.86721, 0.68732),
+        ):
+            with self.subTest(model=model, degrees=degrees):
+                panel = panel_from_dict(example(), model)
+                angle = math.radians(degrees)
+                direction = (0, -math.cos(angle), math.sin(angle))
+                trace = full_response(panel, direction, control="gxy", strain_limit=0.018)
+                self.assertEqual(trace.stop_reason, "strain_limit", trace.last_error)
+                self.assertEqual(trace.points[-1].equilibrium.state.strain[2], 0.018)
+                shear = [p.equilibrium.state.stress[2] for p in trace.points]
+                self.assertAlmostEqual(max(shear), peak, delta=1e-4)
+                restart, = [i for i, p in enumerate(trace.points) if p.restarted]
+                self.assertGreater(restart, shear.index(max(shear)))
+                self.assertAlmostEqual(shear[restart], after, delta=1e-4)
+                for point in trace.points:
+                    target = [point.load_factor * v for v in direction]
+                    tolerance = 1e-6 * (1 + max(map(abs, target)))
+                    for actual, expected in zip(point.equilibrium.state.stress, target):
+                        self.assertAlmostEqual(actual, expected, delta=tolerance)
 
     def test_invalid_solver_and_maximum_step(self):
         with self.assertRaises(ValueError):

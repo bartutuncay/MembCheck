@@ -13,12 +13,16 @@ from membcheck.model import FIELD_MODELS
 from membcheck.equilibrium import METHODS
 
 HERE = Path(__file__).resolve().parent
+REFERENCE = HERE / "local" / "pv20.csv"
 PRESETS = ("mcft1987", "mcft2014")
 
 
 def read_original(series: str) -> list[tuple[float, float]]:
-    with (HERE / "pv20.csv").open() as file:
-        return [(float(x), float(y)) for name, x, y in csv.reader(file) if name == series]
+    with REFERENCE.open(encoding="utf-8-sig") as file:
+        points = [(float(x), float(y)) for name, x, y in csv.reader(file) if name == series]
+    if not points:
+        raise ValueError(f"No {series} samples in {REFERENCE}.")
+    return points
 
 
 def trace_on_original_grid(panel: Panel, original, method="newton", maximum_step=0.002) -> ResponseTrace:
@@ -53,6 +57,8 @@ def main():
     parser.add_argument("--lab", action="store_true", help="Use measured PV20 samples")
     parser.add_argument("--energy", type=float, help="Switch to exponential tension in N/mm")
     args = parser.parse_args()
+    if not REFERENCE.is_file():
+        parser.error("Provide validation/local/pv20.csv as described in validation/README.md.")
     all_rows = []
     print("Model     Method       N      MAE     RMSE    Worst     Peak     Last   Updates  Restarts")
     models = PRESETS + FIELD_MODELS if args.lab and args.energy is None else PRESETS

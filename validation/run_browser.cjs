@@ -10,7 +10,18 @@ async function checkCharts(page) {
   await page.setViewportSize({width: 390, height: 844});
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   await page.setViewportSize({width: 1280, height: 900});
-  assert.equal(await page.locator("#plot title").count(), 10);
+  assert.equal(await page.title(), "MembCheck");
+  assert.equal(await page.locator("header svg").count(), 0);
+  const points = page.locator("#plot title");
+  assert.equal(await points.count(), 0);
+  await page.setInputFiles("#measureFile", {
+    name: "sample.csv", mimeType: "text/csv",
+    buffer: Buffer.from("series,gamma_mm_m,shear_mpa\nlab,1,2\nlab,2,3\nmcft2014,1,2")
+  });
+  await page.getByText("Clear PV20 data", {exact:true}).waitFor();
+  assert.equal(await points.count(), 2);
+  await page.click("#measure");
+  assert.equal(await points.count(), 0);
   const metrics = await page.locator("#metric option").evaluateAll(items => items.map(item => item.value));
   for (const metric of metrics) {
     await page.selectOption("#metric", metric);

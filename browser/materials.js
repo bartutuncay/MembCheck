@@ -57,6 +57,7 @@ const Materials = (() => {
     const e = strain + bar.initial_strain;
     const fy = bar.yield_mpa;
     const backbone = clamp(bar.modulus_mpa * e, -fy, fy);
+    // The compatibility bound at reversal is documented in METHODS.md.
     const unloading = bar.modulus_mpa * (e - history);
     return clamp(backbone > 0 ? min(backbone, unloading) : max(backbone, unloading), -fy, fy);
   }
@@ -148,6 +149,7 @@ const Materials = (() => {
       let f1 = principal(e1, e2, length);
       const f2 = principal(e2, e1, spacing(s, c));
       if (modern && e2 < 0) {
+        // Compatibility cap, separate from the bond and crack checks.
         const factor = -e2 > peak ? 0.05 : clamp(1.05 + f2 / (strength(e1) + 1e-6), 0.05, 1);
         f1 = min(f1, factor * ft);
       }
@@ -187,7 +189,7 @@ const Materials = (() => {
         diagonal.reduce((sum, d, k) => sum + d * T[k][i] * T[k][j], 0) + (i === j ? bars[i] : 0)
       ));
     }
-    return { evaluate, secant, modulus, peak };
+    return { evaluate, secant, modulus, peak, cracking, prestress: [x.initial_strain, y.initial_strain] };
   }
   return { normalize, panel, models };
 })();

@@ -1,11 +1,11 @@
 """Stress equilibrium and strain-controlled load tracing for one membrane."""
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
 
-from .model import Panel, ZERO, as_vector
+from .model import Panel, State, Vector, ZERO, as_vector
 from .linear import SingularMatrixError, solve_3x3
 from .equilibrium import ConvergenceError, Equilibrium, SolverOptions, _equilibrate, solve_load
 
@@ -28,6 +28,24 @@ class ResponseTrace:
     last_error: str | None = None
 
 
+def _restart_seeds(
+    panel: Panel, initial: State, previous: State, index: int, target: float
+) -> Iterator[Vector]:
+    seed = list(initial.strain)
+    seed[index] = target
+    yield as_vector(seed)
+    if index != 2:
+        return
+
+    # Probe both sides of the unloaded steel state at fixed shear strain.
+    x, y = previous.steel_plastic_strain
+    x -= panel.steel_x.initial_strain
+    y -= panel.steel_y.initial_strain
+    for offset in (0.0, -panel.concrete.peak_strain / 2, panel.concrete.cracking_strain / 4):
+        if (x + offset, y + offset) != initial.strain[:2]:
+            yield x + offset, y + offset, target
+
+
 def full_response(
     panel: Panel,
     load_direction: Sequence[float],
@@ -46,7 +64,7 @@ def full_response(
 
     Step one strain component by up to strain_limit from the initial solution.
     Retain the last converged point and retry smaller steps when a stage fails.
-    After the peak, an exhausted step can restart from the initial strain seed.
+    After the peak, retry exhausted steps from alternative strain seeds.
     Checkpoints are nonnegative strain changes which the trace must land on.
     """
     if not (
@@ -120,17 +138,19 @@ def full_response(
                 return ResponseTrace(CONTROLS[index], tuple(points), "convergence", str(error))
             # A descending branch can end while another equilibrium still exists
             # at the same controlled strain. Keep the committed steel history.
-            restart_strain = list(initial.state.strain)
-            restart_strain[index] = trial[index]
-            try:
-                equilibrium, next_load = _equilibrate(
-                    panel, base, as_vector(restart_strain), options, direction, index,
-                    steel_plastic_strain=previous.steel_plastic_strain,
-                )
-            except ConvergenceError as restart_error:
+            for seed in _restart_seeds(panel, initial.state, previous, index, trial[index]):
+                try:
+                    equilibrium, next_load = _equilibrate(
+                        panel, base, seed, options, direction, index,
+                        steel_plastic_strain=previous.steel_plastic_strain,
+                    )
+                    break
+                except ConvergenceError as retry:
+                    last_failure = str(retry)
+            else:
                 return ResponseTrace(
                     CONTROLS[index], tuple(points), "convergence",
-                    f"{error} Restart from initial strain also failed. {restart_error}",
+                    f"{error} All restart seeds failed. {last_failure}",
                 )
             restarted = True
             step = initial_step

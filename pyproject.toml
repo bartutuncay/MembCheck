@@ -1,14 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "membcheck"
-version = "0.3.0"
+version = "0.4.0"
+license = "MPL-2.0"
+license-files = ["LICENSE", "NOTICE"]
 description = "Local nonlinear response analysis for reinforced concrete membrane panels"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/bartutuncay/MembCheck"
+Methods = "https://github.com/bartutuncay/MembCheck/blob/main/METHODS.md"
 
 [project.scripts]
 membcheck = "membcheck.__main__:main"

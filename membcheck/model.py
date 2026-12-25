@@ -98,7 +98,7 @@ class Concrete:
             return float("inf")
         if -compressive_strain > self.peak_strain:
             return 0.05 * self.cracking_stress
-        # The native formula adds 1 Pa to the positive peak magnitude.
+        # Compatibility limit in METHODS.md. The denominator includes 1 Pa.
         peak = self.softened_compressive_strength(tensile_strain) + 1e-6
         factor = max(0.05, min(1.0, 1.05 + compressive_stress / peak))
         return factor * self.cracking_stress
@@ -158,7 +158,7 @@ class Reinforcement:
         strain = membrane_strain + self.initial_strain
         backbone = max(-self.yield_mpa, min(self.yield_mpa, self.modulus_mpa * strain))
         unloading = self.modulus_mpa * (strain - plastic_strain)
-        # The native law bounds unloading by the backbone for the current strain sign.
+        # On reversal the preset also bounds stress by the current strain envelope.
         stress = min(backbone, unloading) if backbone > 0 else max(backbone, unloading)
         return max(-self.yield_mpa, min(self.yield_mpa, stress))
 

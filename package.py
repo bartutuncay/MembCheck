@@ -8,6 +8,8 @@ TARGET = ROOT / "dist" / "MembCheck.pyz"
 
 
 def include(path: Path) -> bool:
+    if path in (Path("LICENSE"), Path("NOTICE"), Path("METHODS.md")):
+        return True
     return path.parent == Path("membcheck") and path.suffix in {
         ".py", ".json", ".html", ".js", ".css"
     }

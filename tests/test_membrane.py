@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from validation.compare import read_original, trace_on_original_grid
+from validation.compare import REFERENCE, read_original, trace_on_original_grid
 from membcheck import (
     Concrete,
     ConvergenceError,
@@ -105,6 +105,7 @@ class PanelTests(unittest.TestCase):
             for actual, target in zip(point.equilibrium.state.stress, expected):
                 self.assertAlmostEqual(actual, target, places=5)
 
+    @unittest.skipUnless(REFERENCE.is_file(), "Optional PV20 chart exports unavailable")
     def test_pv20_example_matches_the_native_endpoints_for_both_models(self):
         root = Path(__file__).resolve().parents[1]
         config = root / "examples" / "pv20.json"

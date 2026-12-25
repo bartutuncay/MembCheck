@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MembCheck · Membrane analysis</title>
+<title>MembCheck</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 <script defer src="/backend.js"></script>
@@ -15,10 +15,6 @@
 </head>
 <body>
 <header><div class="bar">
-  <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-    <path d="M3 30 14 6h23L26 30Z" stroke="#83eed0" stroke-width="2" fill="none"/>
-    <path d="M4 30 15 19l7 3L36 6M8 35h21L39 13" stroke="#83eed0" fill="none" stroke-width="2"/>
-  </svg>
   <strong>MembCheck</strong><span>Membrane analysis</span>
   <button id="open">Open panel</button><input id="file" hidden type="file" accept=".json">
   <button id="save">Save panel</button>
@@ -115,7 +111,14 @@
       <div id="legend"></div>
     </div>
     <svg id="plot" role="img" aria-label="Calculated response curves"></svg>
-    <div class="head"><label for="cursor" id="xlabel"></label><button id="peak">Go to peak</button></div>
+    <div class="head">
+      <label for="cursor" id="xlabel"></label>
+      <div>
+        <button id="measure" title="Load a local PV20 CSV with series,gamma_mm_m,shear_mpa columns">Load PV20 CSV</button>
+        <input id="measureFile" type="file" accept=".csv" hidden>
+        <button id="peak">Go to peak</button>
+      </div>
+    </div>
     <input id="cursor" type="range" aria-label="Inspect point" min="0" value="0" step="1">
     <div id="summary"></div>
   </article>
@@ -137,7 +140,10 @@
     <p id="assumptions" hidden>Steel values are local crack stresses for CMM and CSFM and average stresses for MCFT. The two simplified models assume stabilized cracking, estimate crack width from spacing, and omit aggregate interlock, anchorage and cyclic unloading.</p>
     <div class="tableWrap"><table id="data"></table></div>
   </article>
-  <footer>Research use · One panel under in-plane loading · Tension positive<br>Inspired by Membrane-2000</footer>
+  <footer>Research use · One panel under in-plane loading · Tension positive<br>Inspired by Membrane-2000<br>
+    <a href="https://github.com/bartutuncay/MembCheck">MembCheck 0.4.0</a> ·
+    <a href="https://mozilla.org/MPL/2.0/">MPL 2.0</a><!-- browser source -->
+  </footer>
 </section>
 </main>
 </body></html>

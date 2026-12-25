@@ -146,6 +146,21 @@ const MembCheck = (() => {
     return row;
   }
 
+  function* restartSeeds(panel, initial, previous, index, target) {
+    const seed = initial.strain.slice();
+    seed[index] = target;
+    yield seed;
+    if (index !== 2) return;
+
+    // Probe both sides of the unloaded steel state at fixed shear strain.
+    const [x, y] = previous.plastic.map((e, i) => e - panel.prestress[i]);
+    for (const offset of [0, -panel.peak / 2, panel.cracking / 4]) {
+      if (x + offset !== seed[0] || y + offset !== seed[1]) {
+        yield [x + offset, y + offset, target];
+      }
+    }
+  }
+
   function response(panel, input, options) {
     const base = vector(input.initial);
     const scale = norm(input.vector);
@@ -187,15 +202,18 @@ const MembCheck = (() => {
         step *= 0.5;
         if (step >= 1e-8 && progress + step > progress) continue;
         if (load >= peak) return finish("convergence", error.message);
-        const seed = initial.state.strain.slice();
-        seed[index] = strain[index];
-        try {
-          eq = equilibrate(panel, base, options, seed, previous.plastic, direction, index);
-        } catch (retry) {
-          if (!(retry instanceof ConvergenceError)) throw retry;
-          return finish("convergence", error.message + " Restart failed. " + retry.message);
+        let lastFailure;
+        for (const seed of restartSeeds(panel, initial.state, previous, index, strain[index])) {
+          try {
+            eq = equilibrate(panel, base, options, seed, previous.plastic, direction, index);
+            restarted = true;
+            break;
+          } catch (retry) {
+            if (!(retry instanceof ConvergenceError)) throw retry;
+            lastFailure = retry.message;
+          }
         }
-        restarted = true;
+        if (!restarted) return finish("convergence", error.message + " All restart seeds failed. " + lastFailure);
         step = 0.00005;
       }
       // Only accepted states change the steel history.

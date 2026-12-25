@@ -4,9 +4,17 @@ See [the four-model comparison and offline browser verification](FIELDS.md) for 
 
 See [the plot checks](PLOTS.md) for sensitivity, interaction and stress at the crack.
 
+## Optional local data
+
+The public build, ordinary solver tests and assumption checks work without chart exports. Run `python -m unittest discover -s tests -v` and `python -m validation.assumptions`. Two tests that specifically compare against third-party series are skipped when the optional file is absent. The browser comparison still exercises the default panel, load cases and restarts.
+
+To repeat the external comparisons, place an authorized copy of the fixture at `validation/local/pv20.csv`. This directory is ignored by Git. Use UTF-8, comma separators, a header of `series,gamma_mm_m,shear_mpa` and one row per observation. Use `lab`, `mcft1987` or `mcft2014` in the first column. Within each series keep nondecreasing engineering shear strain in mm/m, with shear stress in MPa. Full benchmark tests expect the original 10, 92 and 176 observations respectively.
+
+**Load PV20 CSV** in the browser reads only `lab` rows from this format. A file with just the header and lab rows is sufficient for the overlay. Use **Clear PV20 data** to remove it. No measurement is uploaded, saved in the panel or used in the solver.
+
 ## Saved reference curves
 
-[The fixture](pv20.csv) contains the numeric shear coordinates from previously saved PV20 chart exports of Membrane-2000 1.9.9 ROSE. Series mcft1987 and mcft2014 are calculated curves (line type 0). The lab series is the ten-point experimental overlay (line type −1), included once. The raw chart files and original Windows program stay outside this project. Inputs are in [pv20.json](../examples/pv20.json). The 62 mm bond parameter is an estimate. Both steel moduli are 200 GPa.
+The local fixture contains the numeric shear coordinates from previously saved PV20 chart exports of Membrane-2000 1.9.9 ROSE. Series mcft1987 and mcft2014 are calculated curves (line type 0). The lab series is the ten-point experimental overlay (line type −1), included once. The raw chart files and original Windows program stay outside this project. Inputs are in [pv20.json](../examples/pv20.json). The 62 mm bond parameter is an estimate. Both steel moduli are 200 GPa.
 
 Run from the project root with Python 3.10 or newer.
 
@@ -16,7 +24,7 @@ python -m validation.compare --lab --csv lab.csv
 python -m validation.compare --lab --energy 0.10 --csv lab-energy.csv
 ```
 
-The driver imposes zero normal stresses and increasing engineering shear strain. It solves at every reported strain without interpolation. Up to 400 iterations per stage and extra substeps are allowed. Input and reference precision are limited by the chart export. CSV differences are prediction minus reference. The comparison uses stored data and requires no Windows application.
+The driver imposes zero normal stresses and increasing engineering shear strain. It solves at every reported strain without interpolation. Up to 400 iterations per stage and extra substeps are allowed. Input and reference precision are limited by the chart export. CSV differences are prediction minus reference. The comparison uses stored data and requires no Windows application. These results were obtained with the optional fixture present.
 
 ### Reproduction of the original program
 

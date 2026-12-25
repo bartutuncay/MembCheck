@@ -8,6 +8,7 @@ const modes = {response:"Response curves", stress:"Prescribed stress", strain:"P
 const fields = [];
 let panelName, result, request, abscissa, xScale, yScale, plotRows, anchor;
 let revision = 0;
+let measurements = [];
 let xKey, selectedPoints, initialPanel;
 
 function numeric(group, id, label, optional=false) {
@@ -187,7 +188,7 @@ const nearest = (rows,x) => rows.reduce((a,b) =>
   Math.abs(b[abscissa]-x)<Math.abs(a[abscissa]-x) ? b : a);
 
 function measuredPoints(metric) {
-  if (!backend.measurements || metric !== "vxy_mpa" || xKey !== "gxy_mm_m") return [];
+  if (!measurements.length || metric !== "vxy_mpa" || xKey !== "gxy_mm_m") return [];
   const [x, y, shear] = request.vector;
   if (x || y || shear <= 0 || request.initial.some(v => v !== 0)) return [];
   const matches = fields.every(({key}) => {
@@ -195,7 +196,7 @@ function measuredPoints(metric) {
     const a = get(request.panel), b = get(initialPanel);
     return a === b || (Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b) < 1e-10);
   });
-  return matches ? backend.measurements.filter(([strain]) => strain <= request.limit) : [];
+  return matches ? measurements.filter(([strain]) => strain <= request.limit) : [];
 }
 
 function draw() {
@@ -369,6 +370,40 @@ $("save").onclick = async () => {
     $("status").textContent = "Saved material settings and spacing.";
   } catch(err) { notice(err.message); }
 };
+function readMeasurements(text) {
+  const [header, ...rows] = text.trim().split(/\r?\n/);
+  if (header.trim() !== "series,gamma_mm_m,shear_mpa") {
+    throw Error("Expected CSV columns series,gamma_mm_m,shear_mpa.");
+  }
+  const points = [];
+  for (const row of rows) {
+    const [series, x, y, extra] = row.split(",");
+    if (series !== "lab") continue;
+    if (extra !== undefined || !x?.trim() || !y?.trim() || !Number.isFinite(+x) ||
+        !Number.isFinite(+y) || +x < 0) throw Error("Invalid PV20 measurement.");
+    points.push([+x, +y]);
+  }
+  if (!points.length) throw Error("No lab rows found in this CSV.");
+  return points;
+}
+
+$("measure").onclick = () => {
+  if (!measurements.length) return $("measureFile").click();
+  measurements = [];
+  $("measure").textContent = "Load PV20 CSV";
+  draw();
+};
+$("measureFile").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  try {
+    measurements = readMeasurements(await file.text());
+    $("measure").textContent = "Clear PV20 data";
+    draw();
+  } catch (error) { notice(error.message); }
+};
+
 $("open").onclick = () => $("file").click();
 $("file").onchange = async () => {
   const file = $("file").files[0];

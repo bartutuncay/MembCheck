@@ -11,3 +11,5 @@ dist/
 *.dll
 *.zip
 .env
+/validation/local/
+/validation/pv20.csv

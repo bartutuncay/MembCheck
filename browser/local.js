@@ -31,7 +31,7 @@ const backend = (() => {
   }
 
   return {
-    analyze, measurements,
+    analyze,
     normalize: Materials.normalize,
     example: () => Materials.normalize(pv20)
   };

@@ -1,0 +1,22 @@
+MembCheck
+Copyright (c) 2026 bartutuncay
+SPDX-License-Identifier: MPL-2.0
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+This notice applies to the original MembCheck source, documentation and
+build scripts in this distribution. See LICENSE for the full terms.
+The change applies from version 0.4.0. Previously distributed MIT
+versions retain their original terms.
+
+Source repository: https://github.com/bartutuncay/MembCheck
+The standalone browser page includes the corresponding browser source
+and build script in its Download source link. Python zip applications
+contain the Python source and UI files and can be opened as ZIP files.
+
+Membrane-2000 by Evan Bentz inspired the panel analysis workflow.
+MembCheck is an independent project. No license is granted here for
+Membrane-2000, third-party publications or imported measurement and
+benchmark series. See METHODS.md for references and limitations.

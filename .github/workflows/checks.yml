@@ -21,9 +21,17 @@ jobs:
       - run: python package.py
       - run: python -m validation.browser --csv dist/browser-vs-python.csv
       - run: python dist/MembCheck.pyz one-load 0 0 2
-      - run: python -m validation.compare --csv dist/pv20.csv
+      - run: python -m validation.assumptions
+      - name: Compare all 200 PV20 interaction paths
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: python -m validation.browser --interaction --csv dist/interaction.csv
       - uses: actions/upload-artifact@v4
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         with:
           name: MembCheck
-          path: dist/
+          path: |
+            dist/
+            docs/index.html
+            LICENSE
+            NOTICE
+            METHODS.md
